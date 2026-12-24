@@ -1,0 +1,46 @@
+/* Header, footer and small helpers shared by every page. */
+(function () {
+  const G = window.GEND;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  G.esc = esc; G.$ = $; G.$$ = $$;
+  G.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  G.facts = (list) => !list || !list.length ? "" :
+    `<dl class="facts">${list.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl>`;
+
+  /* Ways to help: linked pills that open the contact form on the right subject. */
+  const ways = $("#ways");
+  if (ways) ways.innerHTML = G.site.ways.map((w) => `<li class="glass"><a href="contact.html?about=${w.key}#form"><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></a></li>`).join("");
+
+  const file = location.pathname.split("/").pop() || "index.html";
+  const here = file === "project.html" ? "work.html" : file;
+  const s = G.site;
+  const links = s.nav.concat({ label: "Contact", url: "contact.html" });
+
+  $("[data-head]").innerHTML =
+    `<a class="brand" href="index.html" aria-label="GenDigital Academy, home"><img src="assets/img/logo.webp" width="460" height="176" alt=""></a>
+     <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span><i></i><i></i></span></button>
+     <nav class="nav" id="nav" aria-label="Main">${links.map((l) => `<a href="${l.url}"${l.url === here ? ' aria-current="page"' : ""}>${esc(l.label)}</a>`).join("")}</nav>`;
+
+  const burger = $(".burger"), nav = $("#nav");
+  const toggle = (open) => {
+    burger.setAttribute("aria-expanded", open);
+    nav.classList.toggle("open", open);
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    if (G.lenis) open ? G.lenis.stop() : G.lenis.start();
+  };
+  burger.onclick = () => toggle(burger.getAttribute("aria-expanded") !== "true");
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { toggle(false); burger.focus(); } });
+  matchMedia("(min-width: 861px)").addEventListener("change", () => toggle(false));
+
+  $("[data-foot]").innerHTML =
+    `<div class="foot-grid">
+       <div><p>Digital and AI literacy for Indonesia, taught by students since 2018.</p><p><a class="textlink" href="mailto:${s.email}">${s.email}</a></p><p style="margin-top:1.2rem"><a class="button glass" href="media-kit.html">Media kit</a></p></div>
+       <ul>${links.map((l) => `<li><a href="${l.url}">${esc(l.label)}</a></li>`).join("")}</ul>
+       <ul>${s.social.map((l) => `<li><a href="${l.url}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join("")}</ul>
+     </div>
+     <div class="mark" aria-hidden="true"><span class="mark-line">GenDigital</span><span class="mark-fill">GenDigital</span><i></i></div>
+     <small>© ${new Date().getFullYear()} Yayasan Gerakan Generasi Digital</small>`;
+})();
