@@ -70,7 +70,7 @@ In any content text, write `{learners}`, `{collaborations}` or `{locations}` to 
 5. On the Work page the first two projects of each group get the large cards. Order them by importance.
 
 ### Add or replace a person
-Save the photo in `assets/img/team/` (upright, 4:5, for example 560 x 700 pixels, face in the upper middle), then set `name`, `role` and `img` in `content/team.js`. The page tints every photo blue and shows its own colours under the cursor.
+Save the photo in `assets/img/team/` (upright, 4:5, for example 560 x 700 pixels, face in the upper middle), then set `name`, `role` and `img` in `content/team.js`. Photos show in their own colours.
 
 Division members sit lower in the same file, grouped by city. Someone with a photo is `{ name: "...", role: "...", img: "..." }`; someone without is just `"Name"` and appears in the list of names. Bandung and Yogyakarta are lists for now: add photos the same way and the portraits appear.
 
@@ -83,7 +83,7 @@ The page offers the logo files, the brand colours (click to copy) and one paragr
 `contact.html?about=teach#form` opens the form with a subject chosen (the keys are in `ways`), and `contact.html?project=imfi#form` starts it from a project. Useful in emails to partners.
 
 ### Headline photos
-The three photos in the homepage folders sit in `site.js` under the headline numbers. `blue: true` means the photo is already tinted blue; leave it out for a normal photo and the page tints it.
+The three photos in the homepage folders sit in `site.js` under the headline numbers. Photos show in their own colours.
 
 ## Fonts
 Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save your licensed TT Interphases files over `assets/fonts/heading-bold.woff2` and `assets/fonts/heading-regular.woff2`. Body text is Poppins. Italic accents are Newsreader.

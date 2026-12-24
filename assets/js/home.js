@@ -3,12 +3,12 @@
   const G = window.GEND, { $, esc, facts } = G;
   $("#stats").setAttribute("aria-label", "Our reach");
   $("#stats").innerHTML = G.site.stats.map((s) =>
-    `<div class="slot"><div class="stat"><div class="stat-paper"></div><div class="stat-front"><div class="duo${s.blue ? " done" : ""}"><img src="${s.img}" alt="${esc(s.alt)}"></div>
+    `<div class="slot"><div class="stat"><div class="stat-paper"></div><div class="stat-front"><div class="photo"><img src="${s.img}" alt="${esc(s.alt)}"${s.focus ? ` style="object-position:${s.focus}"` : ""}></div>
      <b class="fade" data-live="${s.key}">${G.now[s.key]}</b><span class="fade">${esc(s.label)}</span><div class="bar"><i></i></div></div></div></div>`).join("")
     + `<p class="live" data-live-on hidden>Live numbers</p>`;
 
   $("#bangs").innerHTML = G.site.bangs.map((b) =>
-    `<article class="bang"><figure class="duo${b.blue ? " done" : ""}"><span class="crop"${b.zoom ? ` style="scale:${b.zoom}"` : ""}><img src="${b.img}" alt="${esc(b.alt)}"${b.focus ? ` style="object-position:${b.focus}"` : ""}></span></figure>
+    `<article class="bang"><figure class="photo"><span class="crop"${b.zoom ? ` style="scale:${b.zoom}"` : ""}><img src="${b.img}" alt="${esc(b.alt)}"${b.focus ? ` style="object-position:${b.focus}"` : ""}></span></figure>
      <div class="bang-text"><h2><b>${esc(b.big)}</b> <span>${esc(b.line)}</span></h2><p>${esc(b.text)}</p><a class="button soft" href="project.html?id=${b.project}">${esc(b.link)}</a></div></article>`).join("")
     + `<div class="bang-bars" aria-hidden="true">${G.site.bangs.map(() => "<i><u></u></i>").join("")}</div>`;
 

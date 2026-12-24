@@ -73,7 +73,7 @@ GEND.site = {
       img: "assets/img/work/asean-youth.webp", alt: "Five GenDigital representatives in batik at the ASEAN Youth Summit 2023" },
     { big: "120+", line: "people at our first AI hackathon", project: "code-the-future", link: "See the hackathon",
       text: "Code the Future 2026, with Skystar Capital and Hacktiv8 Indonesia. Two months of building, then a demo day in Jakarta.",
-      img: "assets/img/work/code-the-future.webp", blue: true, focus: "50% 8%", alt: "Organisers and guests at Code the Future 2026" }
+      img: "assets/img/work/code-the-future.webp", focus: "50% 8%", alt: "Organisers and guests at Code the Future 2026" }
   ],
 
   /* Photo stack on the Contact page. */
@@ -84,10 +84,10 @@ GEND.site = {
     { img: "assets/img/work/hour-of-code.webp", alt: "Children holding an Hour of Code banner" }
   ],
 
-  /* The three folders under the homepage headline, also printed in the media kit. blue: true means the photo is already tinted. */
+  /* The three folders under the homepage headline, also printed in the media kit. */
   stats: [
-    { key: "learners",       value: 8300, suffix: "+", label: "learners",       blue: true, img: "assets/img/stat-learners.webp",      alt: "A large class of children cheering with their GenDigital mentors" },
-    { key: "collaborations", value: 50,   suffix: "+", label: "collaborations", blue: true, img: "assets/img/work/code-the-future.webp", alt: "The GenDigital team with guests at Code the Future 2026" },
-    { key: "locations",      value: 200,  suffix: "+", label: "locations",      blue: true, img: "assets/img/stat-locations.webp",     alt: "Students and mentors filling a hall after a workshop" }
+    { key: "learners",       value: 8300, suffix: "+", label: "learners",       img: "assets/img/stat-learners.webp",      focus: "50% 82%", alt: "Dozens of children sitting together under a red canopy in Jakarta" },
+    { key: "collaborations", value: 50,   suffix: "+", label: "collaborations", img: "assets/img/stat-collaborations.webp", alt: "Mentors and participants holding a GenDigital x Sido Muncul banner" },
+    { key: "locations",      value: 200,  suffix: "+", label: "locations",      img: "assets/img/stat-locations.webp",     alt: "A classroom full of students and mentors after a KOLA80RASI session" }
   ]
 };
