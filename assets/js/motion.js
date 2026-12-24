@@ -1,9 +1,9 @@
 /* All scroll animation. Pages work without this file. */
 (function () {
   const G = window.GEND, { $, $$ } = G, root = document.documentElement;
-  const java = $("#java") && G.makeJava($("#java"));
+  const atlas = $("#map") && G.makeMap($("#map"));
   if (G.still || !window.gsap || !window.ScrollTrigger) {
-    if (java) { const once = () => { java.size(); java.draw(0); }; document.fonts.ready.then(once); addEventListener("resize", once); }
+    if (atlas) { const once = () => { atlas.size(); atlas.draw(0); }; document.fonts.ready.then(once); addEventListener("resize", once); }
     return;
   }
   root.classList.add("motion");
@@ -241,19 +241,26 @@
   }
 
   function map() {
-    const { cam, wx, wz, stops } = java, cards = $$(".place"), dots = $$("#map-dots button"), P = G.places;
+    const { cam, wx, wz, stops } = atlas, cards = $$(".place"), dots = $$("#map-dots button"), P = G.places;
     const phone = () => innerWidth < 861;
-    const view = (p) => p.lon ? { x: wx(p.lon) + (phone() ? 0 : .06), z: wz(p.lat), d: phone() ? 2.6 : 3.3, sx: phone() ? 0 : -.17, tilt: .74 } : { x: 0, z: -.1, d: phone() ? 11.6 : 12, sx: phone() ? 0 : -.13, tilt: .95 };
+    /* On a phone the card covers the lower half, so the view is a little wider and the place sits above it. */
+    const whole = () => ({ x: 0, z: phone() ? -3 : -.6, d: phone() ? 51 : 82, sx: phone() ? 0 : -.15, tilt: 1.12 });
+    const view = (p) => { if (!p.lon) return whole(); const [lon, lat] = p.centre || [p.lon, p.lat], d = p.wide || 5; return { x: wx(lon), z: wz(lat), d: phone() ? d * .8 : d, sx: phone() ? 0 : -.17, tilt: .86 }; };
     gsap.set(cards, { opacity: 0 });
-    Object.assign(cam, { x: 0, z: -.1, d: phone() ? 11 : 10.6, sx: 0, tilt: 1.02 });
+    Object.assign(cam, whole(), { d: phone() ? 51 : 52, sx: 0, sy: phone() ? .16 : 0 });
     let at = -1;
-    const mark = () => { const i = Math.round(tl.time() - 1); const n = tl.time() < .6 ? -1 : Math.min(P.length - 1, Math.max(0, i)); if (n === at) return; at = n;
+    const mark = () => { const n = Math.min(P.length - 1, Math.floor(tl.time() - .7)); if (n === at) return; at = n;
       dots.forEach((d, k) => k === n ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")); cards.forEach((c, k) => c.style.pointerEvents = k === n ? "auto" : "none"); };
     const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: mark });
     P.forEach((p, i) => {
-      const t = i + .45, k = stops.indexOf(p);
-      tl.to(cam, { ...view(p), duration: .55 }, t)
-        .to(cam, { glow: 0, duration: .2 }, t).set(cam, { active: p.lon ? k : -1 }, t + .22).to(cam, { glow: 1, duration: .3 }, t + .24);
+      const t = i + .45, k = stops.indexOf(p), to = view(p), from = i ? view(P[i - 1]) : whole();
+      /* Long hops pull back first, so the flight crosses the map instead of a blur of squares. */
+      const high = Math.max(to.d, from.d, Math.hypot(to.x - from.x, to.z - from.z) * 1.1);
+      const lift = i && high > to.d * 1.15 && high > from.d * 1.15;
+      tl.to(cam, { x: to.x, z: to.z, sx: to.sx, sy: 0, tilt: to.tilt, duration: .55 }, t);
+      if (lift) tl.to(cam, { d: high, duration: .27, ease: "power2.out" }, t).to(cam, { d: to.d, duration: .28, ease: "power2.in" }, t + .27);
+      else tl.to(cam, { d: to.d, duration: .55, ease: to.d < from.d ? "power3.out" : "power2.inOut" }, t);
+      tl.to(cam, { glow: 0, duration: .2 }, t).set(cam, { active: p.lon ? k : -1 }, t + .22).to(cam, { glow: 1, all: p.lon ? 0 : 1, duration: .3 }, t + .24);
       if (p.lon && k) tl.to(cam, { leg: k, duration: .5 }, t);
       if (i) tl.to(cards[i - 1], { opacity: 0, x: -40, duration: .16, ease: "power2.in" }, t);
       tl.fromTo(cards[i], { opacity: 0, x: 70, rotation: 3 }, { opacity: 1, x: 0, rotation: 0, duration: .26, ease: "power2.out" }, t + .3);
@@ -262,8 +269,8 @@
     const st = ScrollTrigger.create({ animation: tl, trigger: ".map-track", start: "top top", end: "bottom bottom", scrub: .5 });
     dots.forEach((d, i) => d.onclick = () => { const y = st.start + (st.end - st.start) * ((i + 1.08) / tl.duration()); G.lenis ? G.lenis.scrollTo(y) : scrollTo({ top: y, behavior: "smooth" }); });
     let seen = false; new IntersectionObserver((e) => seen = e[0].isIntersecting).observe($(".map-stage"));
-    addEventListener("resize", () => { java.size(); tl.invalidate(); });
-    gsap.ticker.add((t) => { if (seen) java.draw(t); });
+    addEventListener("resize", () => { atlas.size(); tl.invalidate(); });
+    gsap.ticker.add((t) => { if (seen) atlas.draw(t); });
   }
 
   function discs(mm) {

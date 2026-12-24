@@ -32,7 +32,7 @@ GEND.results = [
 GEND.partnerNames = [
   "Microsoft", "Kemenkomdigi", "Apple Developer Academy @ BINUS", "Skystar Capital", "Hacktiv8 Indonesia",
   "Universitas Multimedia Nusantara", "DSN", "ISCO Foundation", "Saab Shares", "YSBM",
-  "Sahabat Anak", "Payon Citi Foundation", "Global Shapers", "Kawan Bestari", "Bandung Independent Living Center"
+  "Sahabat Anak", "Payon Citi Foundation", "Global Shapers", "Kawan Bestari", "Kaura Bali", "Bandung Independent Living Center"
 ];
 
 GEND.press = [

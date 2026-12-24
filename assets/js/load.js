@@ -31,11 +31,12 @@
   const RAMP = [[8, 13, 24], [18, 58, 104], [47, 125, 185], [148, 197, 234]];
   const shade = (v) => { v = Math.max(0, Math.min(2.999, v * 3)); const i = v | 0, f = v - i; return `rgb(${RAMP[i].map((a, k) => Math.round(a + (RAMP[i + 1][k] - a) * f))})`; };
   const INK = ["#fff", "#fff", "#f2f8ff", "#d3e6f8", "#a9cee9", "#7fb0e0"];
-  let W, H, D, C, nx, ny, mips, top, rows;
+  let W, H, D, C, nx, ny, mips, top, rows, far;
 
   function size() {
     D = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(innerHeight * D);
-    C = Math.max(32, Math.round(W / (innerWidth < 861 ? 12 : 24) / 32) * 32);
+    C = Math.max(32, Math.round(W / (innerWidth < 861 ? 20 : 44) / 32) * 32);
+    far = Math.round(Math.log2((innerWidth < 861 ? 4 : 13) * D)); /* the coarsest size of the word */
     nx = Math.ceil(W / C); ny = Math.ceil(H / C); mips = null;
   }
   /* The word at six resolutions, each half as fine as the one before. */
@@ -47,7 +48,12 @@
     for (const ch of WORD) { x.fillText(ch, px, base); px += x.measureText(ch).width - fs * .012; }
     mips = [t];
     for (let i = 1; i < 6; i++) { const p = mips[i - 1], m = document.createElement("canvas"), g = m.getContext("2d"); m.width = p.width / 2; m.height = p.height / 2; g.drawImage(p, 0, 0, m.width, m.height); mips.push(m); }
-    mips.forEach((m, i) => { const g = m.getContext("2d"); g.globalCompositeOperation = "source-in"; g.fillStyle = INK[i]; g.fillRect(0, 0, m.width, m.height); });
+/* Solid squares only: each one is either on or off, never half see-through. */
+    mips.forEach((m, i) => {
+      const g = m.getContext("2d");
+      if (i > 1) { const d = g.getImageData(0, 0, m.width, m.height), a = d.data; for (let k = 3; k < a.length; k += 4) a[k] = a[k] > 112 ? 255 : 0; g.putImageData(d, 0, 0); }
+      g.globalCompositeOperation = "source-in"; g.fillStyle = INK[Math.round(i * 5 / far)] || INK[5]; g.fillRect(0, 0, m.width, m.height);
+    });
   }
 
   let p = 0, last = 0, spent = 0, out = -1, told = false;
@@ -70,7 +76,7 @@
       c.fillStyle = go > 0 ? (r > .5 ? "#a9cee9" : "#5798ca") : shade(rim * (.3 + .7 * p) + (hash(i * 9 + j, tick + (i * 7 + j) % 6) - .5) * .05);
       c.fillRect(i * C, j * C, C, C);
       if (mips && go <= 0 && j >= top && j < top + rows) {
-        const lv = Math.max(0, Math.min(5, Math.floor(6.4 - (p * 1.75 - u * .75) * 6.4 + (r - .5) * .9))), z = C >> lv;
+        const lv = Math.max(0, Math.min(far, Math.floor(far + 1.4 - (p * 1.75 - u * .75) * (far + 1.4) + (r - .5) * .9))), z = C >> lv;
         c.drawImage(mips[lv], i * z, (j - top) * z, z, z, i * C, j * C, C, C);
       }
     }

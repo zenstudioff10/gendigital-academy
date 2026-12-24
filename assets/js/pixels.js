@@ -1,10 +1,14 @@
 /* The slogan breaks into pixels under the pointer and settles back into letters.
    The real headline stays in the page (selectable, read aloud); while the effect runs
    it turns see-through and this canvas draws it in exactly the same place.
-   Tuning: SIZE = how big the squares are, REACH = how wide the trail is, HOLD = how long it lasts. */
+   Every square is one size and fully solid, so the letters stay sharp while they break up.
+   Tuning: SIZE = how big the squares are, REACH = how wide the trail is, HOLD = how long it lasts,
+   THROW = how far loose squares fly. */
 (function () {
-  const G = window.GEND, SIZE = 1, REACH = .68, HOLD = 1.5;
-  const TINTS = ["#fff", "#fff", "#fff", "#e4f0fc", "#a9cee9", "#7fa6f0", "#0b4a9f"];
+  const G = window.GEND, SIZE = 1, REACH = .5, HOLD = 1.1, THROW = 1;
+  const TINTS = ["#fff", "#fff", "#cfe5f8", "#a9cee9", "#7fa6f0", "#0b4a9f"];
+  /* The order in which squares let go: an even dot pattern instead of random noise. */
+  const DOTS = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + .5) / 16);
   const hash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
 
   G.pixels = function (h) {
@@ -16,7 +20,7 @@
     function build() {
       const css = getComputedStyle(h), box = h.getBoundingClientRect();
       D = Math.min(innerWidth < 861 ? 3 : 2, devicePixelRatio || 1); fs = parseFloat(css.fontSize);
-      U = Math.max(2, Math.round(fs * D * SIZE / 20)); B = U * 4; pad = Math.ceil(fs * .32 * D / B) * B;
+      U = Math.max(Math.round(1.5 * D), Math.round(fs * D * SIZE / 34)); B = U * 2; pad = Math.ceil(fs * .32 * D / B) * B;
       nx = Math.ceil((box.width * D + pad * 2) / B); ny = Math.ceil((box.height * D + pad * 2) / B);
       cv.width = src.width = nx * B; cv.height = src.height = ny * B;
       cv.style.cssText = `width:${nx * B / D}px;height:${ny * B / D}px;left:${-pad / D}px;top:${-pad / D}px`;
@@ -34,12 +38,10 @@
         xs.forEach((x, i) => s.fillText(caps ? n.data[i].toUpperCase() : n.data[i], x, base));
       });
       s.setTransform(1, 0, 0, 1, 0, 0);
-      /* How much ink sits in each square, at three sizes. */
-      const px = s.getImageData(0, 0, src.width, src.height).data, W = nx * 4, H = ny * 4, small = new Float32Array(W * H);
-      for (let y = 0; y < H * U; y++) for (let x = 0, r = (y / U | 0) * W, o = y * src.width * 4 + 3; x < W * U; x++, o += 4) small[r + (x / U | 0)] += px[o];
-      for (let i = 0; i < small.length; i++) small[i] /= 255 * U * U;
-      const half = (a, w, hh) => { const b = new Float32Array(w * hh / 4); for (let y = 0; y < hh / 2; y++) for (let x = 0; x < w / 2; x++) { const i = y * 2 * w + x * 2; b[y * w / 2 + x] = (a[i] + a[i + 1] + a[i + w] + a[i + w + 1]) / 4; } return b; };
-      const mid = half(small, W, H); cov = [small, mid, half(mid, W / 2, H / 2)];
+      /* Which squares hold ink. */
+      const px = s.getImageData(0, 0, src.width, src.height).data, W = nx * 2, sum = new Float32Array(W * ny * 2);
+      for (let y = 0; y < src.height; y++) for (let x = 0, r = (y / U | 0) * W, o = y * src.width * 4 + 3; x < src.width; x++, o += 4) sum[r + (x / U | 0)] += px[o];
+      cov = Uint8Array.from(sum, (v) => v > 255 * U * U * .46 ? 1 : 0);
       stale = false;
     }
 
@@ -53,7 +55,7 @@
     /* Follow the path between two pointer positions so a fast swipe leaves no gaps. */
     function move(x, y) {
       const from = at || { x, y }, dx = x - from.x, dy = y - from.y, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (B * 1.2)));
-      const lim = (v) => Math.max(-3.4, Math.min(3.4, v / U * .45));
+      const lim = (v) => Math.max(-5, Math.min(5, v / U * .4));
       for (let i = 1; i <= n; i++) stamp(from.x + dx * i / n, from.y + dy * i / n, lim(dx), lim(dy));
       at = { x, y };
       if (!on) { on = true; h.classList.add("pix-on"); last = performance.now(); requestAnimationFrame(frame); }
@@ -67,20 +69,22 @@
       for (let k = 0; k < heat.length; k++) { heat[k] *= fade; if (heat[k] > .09) hot.push(k); }
       if (away() || (!hot.length && !at && !ghost)) return stop();
       c.clearRect(0, 0, cv.width, cv.height); c.drawImage(src, 0, 0);
-      hot.forEach((k) => c.clearRect(k % nx * B, (k / nx | 0) * B, B, B));
+      /* Only squares that let go are cut out of the letters; everything else stays real type. */
+      const loose = [];
       hot.forEach((k) => {
-        const e = heat[k], i = k % nx, j = k / nx | 0, r = hash(k, 3) * .22;
-        const lv = e > .62 + r ? 2 : e > .3 + r ? 1 : 0, n = 4 >> lv, z = U << lv, w = nx * n, a = cov[lv];
-        const ox = Math.round(vx[k] * e * e) * U, oy = Math.round(vy[k] * e * e) * U;
-        for (let q = 0; q < n; q++) for (let p = 0; p < n; p++) {
-          const ink = a[(j * n + q) * w + i * n + p], f = hash(k * 16 + q * 4 + p, tick + (k % 5));
-          if (ink < .1) { if (lv && e > .5 && f > .972) { c.globalAlpha = .85; c.fillStyle = TINTS[4 + (f * 1e4 | 0) % 2]; c.fillRect((i * B + p * z) + ox, (j * B + q * z) + oy, U, U); } continue; }
-          c.globalAlpha = Math.min(1, ink * 1.75);
-          c.fillStyle = f < e * .72 ? TINTS[(f * 7919 | 0) % TINTS.length] : "#fff";
-          c.fillRect(i * B + p * z + ox, j * B + q * z + oy, z, z);
+        const e = heat[k] * 1.12 - .1, i = k % nx * 2, j = (k / nx | 0) * 2;
+        for (let q = 0; q < 4; q++) {
+          const x = i + (q & 1), y = j + (q >> 1), free = e - DOTS[(y & 3) * 4 + (x & 3)];
+          if (free <= 0) continue;
+          c.clearRect(x * U, y * U, U, U); if (cov[y * nx * 2 + x]) loose.push(x, y, free, k);
         }
       });
-      c.globalAlpha = 1;
+      /* Each one is carried along by the pointer, spreads a little and flickers between the brand blues. */
+      for (let n = 0; n < loose.length; n += 4) {
+        const x = loose[n], y = loose[n + 1], k = loose[n + 3], f = hash(x, y), g = THROW * loose[n + 2] * (.5 + f), a = hash(y, x) * 6.283;
+        c.fillStyle = TINTS[(f * 97 + tick * (f > .7) | 0) % TINTS.length];
+        c.fillRect((x + Math.round((vx[k] * 1.3 + Math.cos(a) * 2.6) * g)) * U, (y + Math.round((vy[k] * 1.3 + Math.sin(a) * 2.6) * g)) * U, U, U);
+      }
       requestAnimationFrame(frame);
     }
     /* Once the page scrolls the lines start to drift apart, so the letters take over again. */

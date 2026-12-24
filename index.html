@@ -94,11 +94,14 @@
   <section class="map-track" data-sky="night">
     <div class="map-stage">
       <div class="map-title"><h2>GenDigital <em>in action</em></h2></div>
-      <canvas id="java" role="img" aria-label="Map of Java showing Jakarta, Bandung, Semarang and Yogyakarta"></canvas>
+      <canvas id="map" role="img" aria-label="Map of Indonesia showing where GenDigital has taught, listed below"></canvas>
       <div class="map-cards" id="places"></div>
       <div class="map-dots" id="map-dots"></div>
     </div>
   </section>
+
+  <!-- Shows only while "next" in content/places.js lists an event that has not passed. -->
+  <section class="section wrap next" id="next" data-sky="deep" hidden></section>
 
   <section class="discs-track light" data-sky="pale">
     <div class="discs-stage">
@@ -135,7 +138,7 @@
 <script defer src="assets/js/shell.js"></script>
 <script defer src="assets/js/live.js"></script>
 <script defer src="assets/js/sky.js"></script>
-<script defer src="assets/js/java.js"></script>
+<script defer src="assets/js/map.js"></script>
 <script defer src="assets/js/home.js"></script>
 <script defer src="assets/js/pixels.js"></script>
 <script defer src="assets/js/motion.js"></script>

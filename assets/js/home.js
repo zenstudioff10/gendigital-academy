@@ -25,7 +25,15 @@
 
   $("#places").innerHTML = G.places.map((p) =>
     `<article class="place glass">${p.img ? `<img src="${p.img}" alt="${esc(p.alt)}" loading="lazy">` : ""}<h3>${esc(p.name)}</h3><p class="quiet">${esc(p.date)}</p><p>${esc(p.text)}</p>${facts(p.facts)}</article>`).join("");
-  $("#map-dots").innerHTML = G.places.map((p, i) => `<button type="button" data-stop="${i}">${esc(p.name)}</button>`).join("");
+  $("#map-dots").innerHTML = G.places.map((p, i) => `<button type="button" data-stop="${i}">${esc(p.tab || p.name)}</button>`).join("");
+
+  /* Coming up: only events that have not passed yet, soonest first. */
+  const today = new Date(), day = (d) => { const [y, m, n] = d.split("-").map(Number); return new Date(y, m - 1, n); };
+  today.setHours(0, 0, 0, 0);
+  const soon = (G.next || []).filter((e) => day(e.date) >= today).sort((a, b) => day(a.date) - day(b.date));
+  $("#next").hidden = !soon.length;
+  if (soon.length) $("#next").innerHTML = `<h2>Coming <em>up</em></h2>` + soon.map((e) =>
+    `<${e.url ? `a href="${esc(e.url)}" target="_blank" rel="noopener"` : "div"} class="next-row"><time datetime="${e.date}"><b>${day(e.date).getDate()}</b> ${day(e.date).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</time><div><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p></div><span>${esc(e.place)}</span></${e.url ? "a" : "div"}>`).join("");
 
   $("#topics").innerHTML = G.topics.map((t) =>
     `<article class="topic"><div class="vinyl"><img src="${t.img}" alt="" loading="lazy"></div><div class="topic-text"><h3>${esc(t.title)}</h3><p class="lead">${esc(t.text)}</p><small>${esc(t.seen)}</small></div></article>`).join("");

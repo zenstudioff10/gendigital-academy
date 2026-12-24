@@ -38,9 +38,12 @@ The headline, vision and mission change rarely, so they are written straight int
 ### Loading screen and slogan pixels
 The loading screen (`assets/js/load.js`) shows once per visit, only when the site is opened on the homepage. It follows what has really loaded, never waits longer than about six seconds, and a click or a key skips it. To change the word or the timing, edit `WORD`, `SHORTEST` and `LIMIT` at the top of the file. To show it only once ever on each device, replace both `sessionStorage` words in `load.js` and the one in `shell.js` with `localStorage`. To remove it, delete the `load.js` line from `index.html`.
 
-The slogan breaks into pixels under the cursor (`assets/js/pixels.js`). It reads the headline from the page, so changing the slogan in `index.html` is enough. `SIZE`, `REACH` and `HOLD` at the top set how big the squares are, how wide the trail is and how long it stays.
+The slogan breaks into pixels under the cursor (`assets/js/pixels.js`). It reads the headline from the page, so changing the slogan in `index.html` is enough. `SIZE`, `REACH`, `HOLD` and `THROW` at the top set how big the squares are, how wide the trail is, how long it stays and how far loose squares fly.
 
 People who ask their device for less motion see neither.
+
+### Map stops and upcoming events
+Both live in `content/places.js`. Add a place to `GEND.places` with its longitude and latitude and the map flies there by itself. Add an event to `GEND.next` and a "Coming up" section appears on the homepage; it hides itself once the date has passed.
 
 ### Live learner number
 The learner, collaboration and location numbers can follow a Google Sheet, on every page, without uploading anything.
@@ -81,6 +84,6 @@ Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save 
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.
 
 ## Animation
-All scroll animation is in `assets/js/motion.js`, the moving background and its colours in `assets/js/sky.js` (the `skies` table), live numbers in `assets/js/live.js`, the map in `assets/js/java.js`. None of them needs touching to change content. Visitors who ask their device for reduced motion get a still version.
+All scroll animation is in `assets/js/motion.js`, the moving background and its colours in `assets/js/sky.js` (the `skies` table), live numbers in `assets/js/live.js`, the map in `assets/js/map.js`. None of them needs touching to change content. Visitors who ask their device for reduced motion get a still version.
 
 Libraries: GSAP (standard no-charge licence) and Lenis (MIT), both stored in `assets/js/vendor/`.

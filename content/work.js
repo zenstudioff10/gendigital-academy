@@ -146,6 +146,19 @@ GEND.work = [
     links: []
   },
   {
+    id: "kuala-lumpur", type: "community", year: 2024,
+    title: "Three weeks in Kuala Lumpur",
+    partner: "Global Shapers Kuala Lumpur",
+    img: "", alt: "",
+    short: "A digital literacy course for refugee youth in Malaysia.",
+    body: [
+      "With Global Shapers Kuala Lumpur we ran a three-week digital literacy training for refugee youth in the city.",
+      "It started with the basics and ended with students making their own designs in Canva. It finished in March 2024 and was our second programme outside Indonesia, after Cambodia."
+    ],
+    facts: [["3 weeks", "for refugee youth"]],
+    links: [["Post on Instagram", "https://www.instagram.com/p/C4sJ1SQxMhZ/"]]
+  },
+  {
     id: "sidomuncul-2023", type: "corporate", year: 2023,
     title: "Getting local sellers online",
     partner: "Sido Muncul",
@@ -207,6 +220,19 @@ GEND.work = [
       "In week one, students designed ID cards in Canva. In week two they built to-do lists in Google Sheets, then wrote CVs, first for celebrities and then for themselves."
     ],
     facts: [["2 weeks", ""], ["Grades 9 to 11", ""]], links: [], featured: true
+  },
+  {
+    id: "kaura-bali", type: "outreach", year: 2024,
+    title: "Weekly classes in Bali",
+    partner: "Kaura Bali",
+    img: "", alt: "",
+    short: "Eleven weeks online, from typing to Google Docs.",
+    body: [
+      "Our mentors taught the children of Kaura Bali online every week from late 2024 into 2025.",
+      "The first eight weeks covered computer basics: typing, then digital art in a paint program. After that came digital footprints and writing in Google Docs."
+    ],
+    facts: [["11 weeks", "of online classes"]],
+    links: [["Weeks 1 to 8", "https://www.instagram.com/p/DDestJVTa6V/"], ["Weeks 9 to 11", "https://www.instagram.com/p/DGiWM9BzUlH/"]]
   },
   {
     id: "ysbm", type: "outreach", year: 2024,
@@ -372,6 +398,16 @@ GEND.work = [
     links: []
   },
   {
+    id: "medan", type: "outreach", year: 2023,
+    title: "Independence Day in Medan",
+    partner: "Putra Bangsa Berbudi",
+    img: "", alt: "",
+    short: "Digital literacy and coding at a school in North Sumatra.",
+    body: ["For Independence Day 2023 we taught digital literacy, digital etiquette and coding at the Putra Bangsa Berbudi school in Medan. Children in Jakarta and Bandung had their own sessions the same month."],
+    facts: [["3 cities", "in one month"]],
+    links: [["Post on Instagram", "https://www.instagram.com/p/CwaMfnKoPWr/"]]
+  },
+  {
     id: "sss-ucpruk", type: "outreach", year: 2022,
     title: "Office skills for students with cerebral palsy",
     partner: "Street Smart Society, UCPRUK",
@@ -395,7 +431,7 @@ GEND.work = [
     partner: "NGO partners",
     img: "hour-of-code.webp", alt: "Children holding an Hour of Code banner with mentors",
     short: "One-hour coding events with partner NGOs, still running today.",
-    body: ["Hour of Code brings children their first hour of programming through hands-on activities such as Lightbot and Scratch. Our first in-person edition was at Panti Asuhan Salib Putih in Salatiga on 3 July 2022."],
+    body: ["Hour of Code brings children their first hour of programming through hands-on activities such as Lightbot and Scratch. Our first in-person edition was at Panti Asuhan Salib Putih in Salatiga on 3 July 2022. Later editions included an orphanage in Bogor."],
     facts: [["1 hour", "is enough to start"]], links: []
   }
 ];
