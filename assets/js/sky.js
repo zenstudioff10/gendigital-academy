@@ -1,6 +1,11 @@
-/* The moving background. One full-screen shader; each section picks a sky
-   with data-sky="dawn | night | deep | pale" and the shader blends them exactly
-   where two sections meet, so text always sits on the sky it was drawn for. */
+/* The moving background. One full-screen shader, drawn from the "Background Colors" and
+   "Mood Board" pages of the brand presentation. Every section chooses two things:
+
+     data-sky    the colours:  dawn | night | slate | royal | deep | pale | mist
+     data-shape  the gradient: open | edge | tiles | doors | sunrise | disc | folds
+
+   The light builds up while a section is scrolled through, and two sections melt
+   into each other exactly where they meet. Leave data-shape out to get "edge". */
 (function () {
   const G = window.GEND, root = document.documentElement;
   const cv = document.createElement("canvas");
@@ -12,74 +17,109 @@
   if (!gl) return fail();
 
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-  /* Four colours per sky, darkest to brightest, taken from the brand presentation.
-     Then: 1 = open gradient (hero), 0 = one crescent of light at the edge of the screen;
-     how strong the light is; how much colour the dark part keeps. */
+  /* Four colours per sky from resting to brightest, then how strong the light gets. */
   const skies = {
-    dawn:  ["#1a2338", "#1d5b95", "#3f8bc8", "#94c5ea", 1, 1,   0],
-    night: ["#080d18", "#14416d", "#5798ca", "#dce8f7", 0, .84, .08],
-    deep:  ["#0d1a30", "#1b558f", "#4f98d2", "#c4def5", 0, .6, .32],
-    pale:  ["#f6f9fd", "#e2edf9", "#abd0f0", "#6aaee2", 0, .72, .16]
+    dawn:  ["#1a2338", "#1d5b95", "#3f8bc8", "#94c5ea", 1],
+    night: ["#080d18", "#14416d", "#5798ca", "#dce8f7", .86],
+    slate: ["#0a1016", "#194766", "#719cbc", "#e8eff7", .9],
+    royal: ["#050a26", "#0c3796", "#3f7fe6", "#dbe9ff", .92],
+    deep:  ["#0d1a30", "#1b558f", "#4f98d2", "#c4def5", .66],
+    pale:  ["#f6f9fd", "#e2edf9", "#abd0f0", "#6aaee2", .74],
+    mist:  ["#eef3f9", "#cfdeee", "#97badb", "#5b94c6", .8]
   };
   for (const k in skies) skies[k] = skies[k].map((v) => typeof v === "string" ? hex(v) : v);
+  const shapes = ["open", "edge", "tiles", "doors", "sunrise", "disc", "folds"];
 
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision highp float;
-  uniform vec2 R,M,O; uniform float T,Y,Edge,Star,Rot;
-  uniform vec3 a0,a1,a2,a3,b0,b1,b2,b3,ag,bg;
+  uniform vec2 R,M; uniform float T,Y,Edge;
+  uniform vec3 a0,a1,a2,a3,b0,b1,b2,b3,ag,bg; /* ag, bg: shape, strength, how far the light has built */
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
     return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){return n(p)*.62+n(p*2.03+7.1)*.28+n(p*4.1+3.7)*.1;}
-  /* a curved ridge of light resting on the edge of the screen in direction th */
-  float ridge(vec2 p,float th,float w,float reach,float bend){
-    vec2 d=vec2(cos(th),sin(th)); float asp=R.x/R.y, s=clamp(asp*.62,.42,1.);
+  /* a curved ridge of light resting on the edge of a box in direction th */
+  float ridge(vec2 p,float asp,float th,float w,float reach,float bend){
+    vec2 d=vec2(cos(th),sin(th)); float s=clamp(asp*.62,.42,1.);
     float side=dot(p,vec2(-d.y,d.x));
     float k=(dot(p,d)-.53*(abs(d.x)*asp+abs(d.y))+bend*side*side+(w-.5)*.42)/s;
     return k>0.?exp(-k*k*5.):exp(-k*k/(reach*reach));
   }
   float field(vec3 g,vec2 uv,vec2 p,float w){
-    if(g.x>.5) return clamp(uv.x*.42+uv.y*.7-.1+(w-.5)*.5,0.,1.)*smoothstep(-.02,.46,uv.y+(w-.5)*.16);
-    float a=.1+.95*sin(Y*.75+.5+T*.03);
-    float v=ridge(p,a,w,.36,.34)+.34*ridge(p,a+2.7,1.-w,.3,.2);
-    return clamp(v*g.y*(R.x<R.y?.74:1.)+g.z*smoothstep(.25,.8,w),0.,1.);
+    float asp=R.x/R.y, k=g.z, tall=step(asp,1.), v=0.;
+    if(g.x<.5){ /* open: the sky of the homepage mock-up, dark at the foot, light top right */
+      v=clamp(uv.x*.42+uv.y*.7-.1+(w-.5)*.5,0.,1.)*smoothstep(-.02,.46,uv.y+(w-.5)*.16);
+      return v*g.y;
+    }
+    if(g.x<1.5){ /* edge: one crescent of light travelling round the screen */
+      float a=.1+.95*sin(Y*.75+.5+T*.03);
+      v=ridge(p,asp,a,w,.24+.16*k,.34)+.34*k*ridge(p,asp,a+2.7,1.-w,.3,.2);
+      v*=mix(1.,.76,tall);
+    } else if(g.x<2.5){ /* tiles: the six panels. Each catches the light in turn. */
+      vec2 gr=vec2(mix(3.,2.,tall),3.), q=uv*gr, id=floor(q), f=fract(q)-.5;
+      float ta=(R.x/gr.x)/(R.y/gr.y), m=mod(id.x+id.y,2.)*2.-1., r=h(id+3.1);
+      vec2 tp=vec2(f.x*ta*m,f.y), d;
+      float an=-.7+r*2.2+Y*(.9+r*.6)*m+T*.05; d=vec2(cos(an),sin(an));
+      float x=dot(tp,d)/(.5*(abs(d.x)*ta+abs(d.y)))+.55*pow(dot(tp,vec2(-d.y,d.x)),2.)+(w-.5)*.35;
+      float on=smoothstep(r*.55,r*.55+.42,k*1.05);
+      v=on*(pow(smoothstep(-.55,1.,x),1.7)+.3*smoothstep(-.35,-1.15,x));
+      v*=mix(.14,1.,smoothstep(.12,.78,uv.x*.86+uv.y*.4)); /* quiet where the words are */
+    } else if(g.x<3.5){ /* doors: two fans of light bars that open from the middle */
+      float gap=mix(.05,mix(.56,.34,tall),k)*asp*.72, x=abs(p.x-M.x*.05)-gap;
+      float u=max(x,0.)/(asp*.42), bar=floor(u*9.), inb=fract(u*9.);
+      float half_=.2+.42*u+.03*sin(bar*1.7+Y*3.);
+      float up=smoothstep(half_+.2,half_-.2,abs(p.y));
+      v=step(0.,x)*up*exp(-bar*.2)*mix(1.,.42,inb*inb)*smoothstep(0.,.02,x+.004);
+    } else if(g.x<4.5){ /* sunrise: a wide arc of light that climbs from the bottom edge */
+      float rise=-.98+.72*k, r=1.35+.35*asp;
+      float d=length(p-vec2(.16*sin(Y*.6),rise-r))-r+(w-.5)*.22;
+      v=d<0.?1.-.28*smoothstep(0.,-.5,d):exp(-d*d/(.05+.09*k))*.95+.16*k*exp(-d*1.6);
+    } else if(g.x<5.5){ /* disc: the sheen of a record turning with the scroll */
+      vec2 c=vec2(mix(asp*.27,.1,tall),mix(-.02,.12,tall)), q=p-c; float l=length(q), R0=mix(.62,.5,tall);
+      float an=atan(q.y,q.x), t=Y*2.1+T*.06;
+      float s=1.25*pow(.5+.5*cos(2.*(an-t)+(w-.5)*1.4),5.)+.6*pow(.5+.5*cos(2.*(an-t)-2.1),14.);
+      float ring=smoothstep(R0,R0-.012,l)*smoothstep(.165,.18,l);
+      v=s*ring*(.55+.45*sin(l*420.)*.12+.2*l)*(.35+.65*k);
+      v+=.85*smoothstep(.166,.155,l)*smoothstep(.03,.04,l)*(.35+.65*k);
+      v+=.34*k*exp(-pow(max(l-R0,0.)*3.2,2.))*step(R0,l);
+    } else { /* folds: a curtain of light, fine threads under one long curve, rising */
+      float x=p.x+.1*(w-.5);
+      float top=-.62+.86*k+.15*sin(x*2.3+Y*1.5+T*.08)+.07*sin(x*5.1-Y*2.+T*.05)+.16*x*k;
+      float d=p.y-top, thr=n(vec2(x*26.+Y*3.,p.y*.7+T*.05))*.6+n(vec2(x*9.-Y*2.,3.+T*.03))*.4;
+      v=d>0.?exp(-d*mix(15.,4.5,thr)):mix(1.,.62,thr)*exp(d*mix(.9,2.6,thr));
+      v*=mix(.55,1.,smoothstep(-.7,.6,sin(x*1.7+Y+.6)));
+    }
+    return clamp(v*g.y+.05*smoothstep(.25,.8,w),0.,1.);
   }
   vec3 ramp(vec3 c0,vec3 c1,vec3 c2,vec3 c3,float v){
-    return v<.34?mix(c0,c1,smoothstep(0.,.34,v)):v<.68?mix(c1,c2,smoothstep(.34,.68,v)):mix(c2,c3,smoothstep(.68,1.,v));
+    float s=v<.34?v/.34:v<.68?(v-.34)/.34:(v-.68)/.32; s=mix(s,smoothstep(0.,1.,s),.3);
+    return v<.34?mix(c0,c1,s):v<.68?mix(c1,c2,s):mix(c2,c3,s);
   }
   void main(){
     vec2 uv=gl_FragCoord.xy/R, p=(gl_FragCoord.xy-.5*R)/R.y+M*.04;
     float w=fbm(p*.85+vec2(T*.022,-Y*.2));
-    vec2 q=p-O; float star=0.;
-    if(Star>.001){for(int i=0;i<3;i++){
-      float an=Rot+float(i)*1.04719755; vec2 dir=vec2(cos(an),sin(an));
-      float al=dot(q,dir), pe=abs(dot(q,vec2(-dir.y,dir.x)));
-      float len=(i==0&&al>0.)?1.35:.17;
-      float wd=.011+max(al,0.)*((i==0)?.075:.0);
-      star+=exp(-pe*pe/(wd*wd))*exp(-abs(al)/len)*((i==0&&al>0.)?.85:.9);}
-      star+=.10*exp(-dot(q,q)*7.);}
     float e=smoothstep(Edge-.21,Edge+.21,uv.y+(w-.5)*.3);
-    vec3 A=ramp(a0,a1,a2,a3,field(ag,uv,p,w));
-    vec3 B=ramp(b0,b1,b2,b3,field(bg,uv,p,w));
+    vec3 A=vec3(0.),B=vec3(0.);
+    if(e>.001) A=ramp(a0,a1,a2,a3,field(ag,uv,p,w));
+    if(e<.999) B=ramp(b0,b1,b2,b3,field(bg,uv,p,w));
     vec3 c=mix(B,A,e);
     /* dark meets light through blue, never through grey */
-    c=mix(c,vec3(.19,.51,.80),pow(4.*e*(1.-e),1.4)*min(.86,abs(dot(A-B,vec3(.36)))));
-    c=mix(c,vec3(.88,.94,1.),clamp(star*Star,0.,1.));
+    if(e>.001&&e<.999) c=mix(c,vec3(.19,.51,.80),pow(4.*e*(1.-e),1.4)*min(.86,abs(dot(A-B,vec3(.36)))));
     gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.);
   }`;
   const make = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
-  gl.attachShader(prog, make(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return fail(); }
+  const frag = make(gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(prog, make(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, frag); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getShaderInfoLog(frag) || gl.getProgramInfoLog(prog)); return fail(); }
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
-  const u = {}; ["R", "M", "O", "T", "Y", "Edge", "Star", "Rot", "a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "ag", "bg"].forEach((k) => u[k] = gl.getUniformLocation(prog, k));
+  const at = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  const u = {}; ["R", "M", "T", "Y", "Edge", "a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "ag", "bg"].forEach((k) => u[k] = gl.getUniformLocation(prog, k));
 
-  let secs = [], W = 1, H = 1, dirty = true;
+  let secs = [], W = 1, H = 1, dirty = true, born = G.still ? 1 : 0, start = 0;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  const star = G.star = { power: 0, rot: .62, x: .1, y: .1 };
   function measure() {
     H = innerHeight; W = innerWidth;
     const q = Math.min(1, devicePixelRatio) * (W < 861 ? .6 : .7);
@@ -87,26 +127,33 @@
     if (w !== cv.width || h !== cv.height) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
     secs = [];
     G.$$("[data-sky]").forEach((el) => {
-      const sky = el.dataset.sky, last = secs[secs.length - 1];
-      if (!last || last.sky !== sky) secs.push({ sky, top: el.getBoundingClientRect().top + scrollY });
+      if (!el.offsetHeight) return;
+      const sky = el.dataset.sky, light = +(el.dataset.light || 1), shape = Math.max(0, shapes.indexOf(el.dataset.shape || "edge")), last = secs[secs.length - 1];
+      const b = el.getBoundingClientRect(), top = b.top + scrollY, end = b.bottom + scrollY;
+      if (last && last.sky === sky && last.shape === shape && last.light === light) last.end = end; else secs.push({ sky, shape, light, top, end });
     });
     dirty = true;
     if (cv.isConnected) draw(performance.now() / 1000);
   }
-  const put = (p, s) => { for (let i = 0; i < 4; i++) gl.uniform3fv(u[p + i], s[i]); gl.uniform3f(u[p + "g"], s[4], s[5], s[6]); };
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const put = (p, s) => {
+    const c = skies[s.sky] || skies.night; for (let i = 0; i < 4; i++) gl.uniform3fv(u[p + i], c[i]);
+    /* The light starts when a section comes in and is fully built just before it leaves. */
+    const from = Math.max(0, s.top - H * .75), k = clamp((scrollY - from) / Math.max(H * .5, s.end - H * .55 - from));
+    gl.uniform3f(u[p + "g"], s.shape, c[4], s.light * (s.top < 4 ? born * (.55 + .45 * k) : .12 + .88 * k));
+  };
   function draw(t) {
     if (!secs.length) return;
     const y = scrollY; let i = 0;
     while (i + 1 < secs.length && secs[i + 1].top - y < H * .5) i++;
     /* nearest edge to the middle of the screen decides which pair is shown */
-    let edge = -9, A = secs[i].sky, B = A;
+    let edge = -9, A = secs[i], B = A;
     const next = secs[i + 1], up = secs[i].top - y;
-    if (next && (i === 0 || next.top - y - H * .5 < H * .5 - up)) { edge = 1 - (next.top - y) / cv.clientHeight; B = next.sky; }
-    else if (i > 0) { edge = 1 - up / cv.clientHeight; A = secs[i - 1].sky; B = secs[i].sky; }
-    put("a", skies[A]); put("b", skies[B]);
-    gl.uniform2f(u.R, cv.width, cv.height); gl.uniform2f(u.M, mouse.x, mouse.y); gl.uniform2f(u.O, star.x * W / H, star.y);
+    if (next && (i === 0 || next.top - y - H * .5 < H * .5 - up)) { edge = 1 - (next.top - y) / cv.clientHeight; B = next; }
+    else if (i > 0) { edge = 1 - up / cv.clientHeight; A = secs[i - 1]; B = secs[i]; }
+    put("a", A); put("b", B);
+    gl.uniform2f(u.R, cv.width, cv.height); gl.uniform2f(u.M, mouse.x, mouse.y);
     gl.uniform1f(u.T, t); gl.uniform1f(u.Y, y / H * .5); gl.uniform1f(u.Edge, edge);
-    gl.uniform1f(u.Star, star.power); gl.uniform1f(u.Rot, star.rot);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   let ly = -1, lost = false;
@@ -115,6 +162,7 @@
     if (lost || document.hidden) return;
     const moved = scrollY !== ly; ly = scrollY;
     if (G.still) { if (moved || dirty) draw(8); dirty = false; return; }
+    if (born < 1) { start = start || now; born = 1 - Math.pow(1 - clamp((now - start) / 2200), 3); }
     mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
     draw(now / 1000); dirty = false;
   }

@@ -27,7 +27,7 @@
   document.fonts.ready.then(() => {
     /* Headings: capitals rise from behind an edge, the italic word slides out from behind them. */
     $$("main h1, main h2").forEach((h) => {
-      if (h.closest(".hero, .kit, .bangs")) return;
+      if (h.closest(".hero, .kit, .bangs, .topic")) return;
       const top = !!h.closest(".page-head"), soft = [], hard = [];
       const split = new SplitText(h, { type: "words", mask: "words", wordsClass: "w" });
       split.words.forEach((w) => (w.closest("em") ? soft : hard).push(w));
@@ -38,14 +38,11 @@
 
     if ($(".slide")) slides();
     if ($(".hero")) home();
-    if ($(".page-head, .grow-track") && G.star) {
-      const S = G.star, o = { on: 0, s: 0 }, set = () => { if (o.s < 1) { S.x = innerWidth > 860 ? .28 : .3; S.y = innerWidth > 860 ? .13 : .34; S.power = .7 * o.on * (1 - o.s); S.rot = 2.3 - o.on * .9 + o.s * 1.2; } };
-      gsap.to(o, { on: 1, duration: 2.2, ease: "expo.out", onUpdate: set });
-      ScrollTrigger.create({ trigger: ".page-head, .grow-track", start: "top top", end: "bottom 30%", onUpdate: (t) => { o.s = t.progress; if (o.s === 1) S.power = 0; set(); } });
-    }
-    if ($(".grow-track")) growth();
+    if ($(".grow")) counter();
+    if ($(".road")) road(gsap.matchMedia());
+    if ($(".discs-track")) discs(gsap.matchMedia());
+    if ($(".shares")) gsap.fromTo(".share i", { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: ".shares", start: "top 88%", end: "top 40%", scrub: true } });
     wordmark();
-    if ($(".invite")) flare($(".invite"), .27, .06, .62);
     ScrollTrigger.refresh();
   });
 
@@ -109,50 +106,43 @@
     m.addEventListener("pointermove", (e) => { const b = m.getBoundingClientRect(); held = true; x((e.clientX - b.left) / b.width * 100); y((e.clientY - b.top) / b.height * 100); });
   }
 
-  /* The six-arm star with one long arm: opens the site, closes the site. */
-  function flare(el, x, y, power) {
-    const S = G.star; if (!S) return;
-    ScrollTrigger.create({ trigger: el, start: "top 75%", end: "bottom top", onUpdate: (s) => { const phone = innerWidth < 861; S.x = x; S.y = phone ? .3 : y - s.progress * .1; S.rot = 2.5 - s.progress * 1.1; S.power = power * Math.min(1, s.progress * 3) * Math.min(1, (1 - s.progress) * 2.4); }, onLeaveBack: () => S.power = 0 });
-  }
-
   function home() {
     const mm = gsap.matchMedia();
 
-    opening(); bangs(); road(mm);
+    opening(); bangs();
 
     /* 3. Who we are: words light up, one line ties the section together */
     const words = new SplitText(".about-text", { type: "words" }).words;
     gsap.fromTo(words, { opacity: .24 }, { opacity: 1, stagger: .1, ease: "none", scrollTrigger: { trigger: ".about-text", start: "top 78%", end: "bottom 48%", scrub: true } });
     gsap.fromTo(".thread path", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: ".about", start: "top 60%", end: "bottom 70%", scrub: true } });
-    /* Vision and mission: each photo rolls in like a wheel and pulls its card out from behind it. */
+    /* Vision and mission: each photo rolls in like a wheel and the sentence is wiped in behind it. */
     $$(".creed .disc-photo").forEach((d, i) => {
-      const side = i ? 1 : -1, card = $$(".creed-card")[i], tl = gsap.timeline({ scrollTrigger: { trigger: d, start: "top 96%", end: "center 58%", scrub: true } });
+      const side = i ? 1 : -1, text = $$(".creed-text")[i], tl = gsap.timeline({ scrollTrigger: { trigger: d, start: "top 96%", end: "center 58%", scrub: true } });
       tl.fromTo(d, { x: () => side * innerWidth * .55 }, { x: 0, duration: 1, ease: "power1.out" }, 0)
         .fromTo(d, { rotation: side * 200 }, { rotation: 0, duration: 1, ease: "power1.out" }, 0)
-        .fromTo(card, { clipPath: i ? "inset(-30% 0% -30% 100% round 28px)" : "inset(-30% 100% -30% 0% round 28px)", x: side * 70 }, { clipPath: i ? "inset(-30% -5% -30% -5% round 28px)" : "inset(-30% -5% -30% -5% round 28px)", x: 0, duration: .6, ease: "power2.out" }, .5);
+        .fromTo(text, { clipPath: i ? "inset(-10% 0% -10% 100%)" : "inset(-10% 100% -10% 0%)", x: side * 70 }, { clipPath: "inset(-10% 0% -10% 0%)", x: 0, duration: .6, ease: "power2.out" }, .5);
     });
 
-    /* 5. Bubbles pop from their tails */
-    $$(".bubble").forEach((b, i) => gsap.from(b, { scale: 0, rotation: i % 2 ? 9 : -9, transformOrigin: i % 2 ? "calc(100% - 3rem) calc(100% + 1.8rem)" : "3rem calc(100% + 1.8rem)", duration: .75, ease: "back.out(1.35)", delay: (i % 3) * .11, scrollTrigger: { trigger: ".bubbles", start: () => `top+=${b.offsetTop} 88%`, once: true } }));
-    gsap.fromTo(".crowd", { yPercent: 24 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: ".crowd", start: "top bottom", end: "bottom bottom", scrub: true } });
+    /* Quotes drift up at two speeds while the light rises behind them. */
+    mm.add("(min-width: 861px)", () => { $$(".quote").forEach((q, i) => gsap.fromTo(q, { y: i % 2 ? 150 : 60 }, { y: i % 2 ? -70 : -20, ease: "none", scrollTrigger: { trigger: q, start: "top bottom", end: "bottom top", scrub: true } })); });
+    $$(".quote").forEach((q) => gsap.fromTo(q.children, { opacity: 0 }, { opacity: 1, duration: .9, stagger: .1, ease: "power2.out", scrollTrigger: { trigger: q, start: "top 86%", once: true } }));
 
     /* 6. Results: the steps grow out of the floor, smallest first, so the biggest number arrives last */
     mm.add("(min-width: 861px)", () => {
       const steps = $$(".step"), tl = gsap.timeline({ scrollTrigger: { trigger: ".steps", start: "top 82%", end: "bottom 88%", scrub: true } });
-      steps.forEach((el, i) => tl.fromTo(el, { yPercent: 101, clipPath: "inset(0% 0% 101% 0% round 24px)" }, { yPercent: 0, clipPath: "inset(0% 0% 0% 0% round 24px)", duration: 1 + (4 - i) * .1, ease: "power2.out" }, (4 - i) * .2));
+      steps.forEach((el, i) => tl.fromTo(el, { yPercent: 101, clipPath: "inset(0% 0% 101% 0%)" }, { yPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 1 + (4 - i) * .1, ease: "power2.out" }, (4 - i) * .2));
       return () => gsap.set(steps, { clearProps: "all" });
     });
     mm.add("(max-width: 860px)", () => { $$(".step").forEach((el) => gsap.fromTo(el, { y: 90, scale: .94 }, { y: 0, scale: 1, ease: "power1.out", scrollTrigger: { trigger: el, start: "top 100%", end: "top 72%", scrub: true } })); });
 
-    map(); discs(mm); peek();
+    map();
   }
 
   /* 1. Opening. The headline is written, then the three folders land on the page one after another,
         each with its number already counting. The scroll fills their bars and hands over to the proofs. */
   function opening() {
-    const S = G.star || {}, phone = innerWidth < 861, stats = $$(".stat"), lit = { v: 0 };
+    const phone = innerWidth < 861, stats = $$(".stat");
     root.classList.remove("wait");
-    const shine = () => { S.x = 0; S.y = phone ? .02 : -.06; S.rot = 0; S.power = lit.v; };
     const sweep = G.pixels && G.pixels($(".hero h1"));
     const tl = gsap.timeline({ paused: !!window.GENDopen, defaults: { ease: "expo.out" }, onComplete: () => sweep && sweep() })
       .from(".hero .line > span", { yPercent: 112, duration: 1.05, stagger: .09 }, 0)
@@ -164,8 +154,6 @@
       b.dataset.busy = "1";
       tl.from(el, { opacity: 0, duration: .12, ease: "none" }, at)
         .from(el, { scale: 1.9, yPercent: -34, rotation: [-13, 5, 14][i], duration: .42, ease: "power3.in" }, at)
-        .fromTo(lit, { v: 0 }, { v: .62, duration: .06, ease: "none", onUpdate: shine }, at + .4)
-        .to(lit, { v: 0, duration: .5, ease: "power2.out", onUpdate: shine }, at + .46)
         .fromTo(".hero-text", { y: 0 }, { y: 7, duration: .05, ease: "none" }, at + .41)
         .to(".hero-text", { y: 0, duration: .5, ease: "elastic.out(1, .4)" }, at + .46)
         .fromTo(o, { v: 0 }, { v: n, duration: 1.1, ease: "power2.out", onUpdate: () => b.textContent = Math.round(o.v).toLocaleString("en") + tail,
@@ -187,33 +175,27 @@
   }
 
   /* 2. Three proofs. Scrolling chooses which one is on; each arrives as one hit:
-        a beam of light crosses the screen, opens into the photo, and the number lands on it. */
+        the photo opens from its middle and the number lands on it. */
   function bangs() {
-    const S = G.star || {}, all = $$(".bang"), bars = $$(".bang-bars u"), beam = $(".bang-beam"), N = all.length, lit = { v: 0 }; let on = -1;
-    const shine = () => { S.x = 0; S.y = .1; S.rot = 0; S.power = lit.v; };
+    const all = $$(".bang"), bars = $$(".bang-bars u"), N = all.length; let on = -1;
     gsap.set(all, { autoAlpha: 0 });
-    const dark = () => { gsap.killTweensOf(lit); if (lit.v) { lit.v = 0; shine(); } };
     const show = (i) => {
-      if (i === on) return; dark(); const old = all[on], back = i < on; on = i;
+      if (i === on) return; const old = all[on], back = i < on; on = i;
       all.forEach((el) => { gsap.killTweensOf([el, ...el.querySelectorAll("*")]); if (el !== old && el !== all[i]) gsap.set(el, { autoAlpha: 0 }); });
       if (old) gsap.to(old, { autoAlpha: 0, scale: back ? .9 : 1.12, duration: .22, ease: "power2.in" });
       if (i < 0) return;
       const el = all[i], q = (s) => $(s, el), t = old ? .12 : 0;
       gsap.set(el, { autoAlpha: 1, scale: 1 });
-      gsap.fromTo(beam, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: .2, ease: "power2.in", delay: t, overwrite: true });
-      gsap.to(beam, { opacity: 0, duration: .5, delay: t + .24, ease: "power2.out" });
-      gsap.fromTo(q("figure"), { clipPath: "inset(49.7% 0% 49.7% 0% round 30px)" }, { clipPath: "inset(0% 0% 0% 0% round 30px)", duration: .62, delay: t + .18, ease: "expo.out" });
-      gsap.fromTo(q("img"), { scale: 1.38 }, { scale: 1, duration: 1.5, delay: t + .18, ease: "expo.out" });
+      gsap.fromTo(q("figure"), { clipPath: "inset(0% 50% 0% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .8, delay: t, ease: "expo.out" });
+      gsap.fromTo(q("img"), { scale: 1.38 }, { scale: 1, duration: 1.5, delay: t, ease: "expo.out" });
       gsap.fromTo(q("b"), { scale: 2.3, opacity: 0 }, { scale: 1, opacity: 1, duration: .34, delay: t + .2, ease: "power4.in" });
       gsap.fromTo(el, { y: 0 }, { keyframes: { y: [0, 10, -4, 0] }, duration: .34, delay: t + .53, ease: "power1.out" });
-      gsap.to(lit, { v: .8, duration: .07, delay: t + .47, ease: "none", onUpdate: shine });
-      gsap.to(lit, { v: 0, duration: .6, delay: t + .55, ease: "power2.out", onUpdate: shine });
       gsap.fromTo([q("h2 span"), q("p"), q(".button")], { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .7, delay: t + .58, stagger: .07, ease: "expo.out" });
     };
     ScrollTrigger.create({ trigger: ".bangs", start: "top 45%", end: "bottom bottom",
       onUpdate: (s) => { const box = $(".bangs"), len = box.offsetHeight - innerHeight, p = Math.max(0, Math.min(1, (scrollY - (box.getBoundingClientRect().top + scrollY)) / len));
         show(Math.min(N - 1, Math.floor(p * N))); bars.forEach((u, i) => u.style.transform = `scaleX(${Math.max(0, Math.min(1, p * N - i))})`); },
-      onLeave: dark, onLeaveBack: () => show(-1) });
+      onLeaveBack: () => show(-1) });
   }
 
   /* 3. The road here. One beam runs through the years; each year fills with light as it passes. */
@@ -296,25 +278,12 @@
     mm.add("(max-width: 860px)", () => { $$(".vinyl").forEach((el) => gsap.fromTo(el, { rotation: -50 }, { rotation: 30, ease: "none", scrollTrigger: { trigger: el, scrub: true } })); });
   }
 
-  function peek() {
-    if (!fine) return;
-    const box = $(".peek"), imgs = $$("img", box), x = gsap.quickTo(box, "x", { duration: .5, ease: "power3" }), y = gsap.quickTo(box, "y", { duration: .5, ease: "power3" }), r = gsap.quickTo(box, "rotation", { duration: .6, ease: "power3" });
-    let last = 0;
-    $("#rows").addEventListener("pointermove", (e) => {
-      const a = e.target.closest("a"); if (!a) return;
-      box.classList.add("on"); imgs.forEach((im, i) => im.classList.toggle("on", i == a.dataset.peek));
-      x(Math.min(e.clientX + 28, innerWidth - 360)); y(Math.min(Math.max(20, e.clientY - 130), innerHeight - 270)); r(Math.max(-9, Math.min(9, (e.clientX - last) * .7))); last = e.clientX;
-    });
-    $("#rows").addEventListener("pointerleave", () => box.classList.remove("on"));
-  }
-
-  function growth() {
-    const num = $(".counter"), a = $("span", num), b = $("b", num), o = { p: 0 }, goal = () => +G.now.learners.replace(/\D/g, ""); a.dataset.busy = b.dataset.busy = "1";
-    const show = () => { const s = Math.round(15 + (goal() - 15) * o.p).toLocaleString("en"); a.textContent = s; b.textContent = s; };
-    gsap.timeline({ scrollTrigger: scrub(".grow-track") })
-      .fromTo(o, { p: 0 }, { p: 1, duration: 1, ease: "power2.in", onUpdate: show }, 0)
-      .fromTo(b, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "none" }, 0)
-      .to({}, { duration: .2 });
-    gsap.fromTo(".share i", { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: ".shares", start: "top 88%", end: "top 40%", scrub: true } });
+  /* Impact: the learner number counts up by itself, once, while the curve of light grows behind it. */
+  function counter() {
+    const el = $(".counter span"), goal = () => +G.now.learners.replace(/\D/g, ""), o = { p: 0 };
+    el.dataset.busy = "1"; el.textContent = "15";
+    gsap.to(o, { p: 1, duration: 3.2, delay: .7, ease: "power3.inOut",
+      onUpdate: () => { el.textContent = Math.round(15 + (goal() - 15) * o.p).toLocaleString("en"); },
+      onComplete: () => { delete el.dataset.busy; el.textContent = G.now.learners; } });
   }
 })();

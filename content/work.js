@@ -8,7 +8,6 @@
              "community"  = community engagement
    img:      file inside assets/img/work/ (leave "" if there is no photo)
    facts:    [number, label]. With no photo, the first one becomes the picture.
-   featured: true shows it in "In the classroom" on the homepage.
              The first two projects of each group get the wide cards.
    ------------------------------------------------------------------ */
 window.GEND = window.GEND || {};
@@ -106,7 +105,7 @@ GEND.work = [
       "For Indonesia's 80th Independence Day our teams took the KOLA80RASI AI roadshow to 9 locations in Jakarta, Bandung and Yogyakarta from 16 to 23 August 2025.",
       "It made August our busiest month of the year, with 341 students taught."
     ],
-    facts: [["341", "students taught that month"], ["9", "locations"], ["3", "cities"]], links: [], featured: true
+    facts: [["341", "students taught that month"], ["9", "locations"], ["3", "cities"]], links: []
   },
   {
     id: "tech-with-purpose", type: "community", year: 2026,
@@ -130,7 +129,7 @@ GEND.work = [
       "From 17 to 24 August 2024 we taught over 120 children at Rumah Baca Cahaya Ilmu in North Jakarta, Taman Baca Carita in West Jakarta and RPTRA Jaka Teratai in East Jakarta.",
       "Children drew robots that could help with their daily lives, presented them to the class, and tried programming with mBlock."
     ],
-    facts: [["120+", "children"], ["3", "areas of Jakarta"]], links: [], featured: true
+    facts: [["120+", "children"], ["3", "areas of Jakarta"]], links: []
   },
   {
     id: "national-webinar", type: "community", year: 2026,
@@ -219,7 +218,7 @@ GEND.work = [
     body: [
       "In week one, students designed ID cards in Canva. In week two they built to-do lists in Google Sheets, then wrote CVs, first for celebrities and then for themselves."
     ],
-    facts: [["2 weeks", ""], ["Grades 9 to 11", ""]], links: [], featured: true
+    facts: [["2 weeks", ""], ["Grades 9 to 11", ""]], links: []
   },
   {
     id: "kaura-bali", type: "outreach", year: 2024,
@@ -244,7 +243,7 @@ GEND.work = [
       "From September to October 2024 we taught children living in slum areas of West Jakarta, many with little or no exposure to technology.",
       "Every two weeks they learned what a computer is, the difference between hardware and software, and how to type, with TypeRacer to build speed."
     ],
-    facts: [["Sep to Oct 2024", "every two weeks"], ["West Jakarta", ""]], links: [], featured: true
+    facts: [["Sep to Oct 2024", "every two weeks"], ["West Jakarta", ""]], links: []
   },
   {
     id: "prompt-it-right", type: "outreach", year: 2026,
@@ -266,7 +265,7 @@ GEND.work = [
     body: [
       "From March to May 2024 we worked with Sahabat Anak, a volunteer-run foundation that advocates for the rights of marginalised children."
     ],
-    facts: [["Mar to May 2024", ""]], links: [], featured: true
+    facts: [["Mar to May 2024", ""]], links: []
   },
   {
     id: "payon-citi", type: "outreach", year: 2024,
@@ -277,7 +276,7 @@ GEND.work = [
     body: [
       "Over four weeks we taught children at Payon Citi Foundation to code with Python. The foundation provides education for underprivileged children."
     ],
-    facts: [["4 weeks", "of Python"]], links: [], featured: true
+    facts: [["4 weeks", "of Python"]], links: []
   },
   {
     id: "genera81-digital", type: "outreach", year: 2026,

@@ -16,24 +16,30 @@ Everything that changes often is in `content/`. Edit the text between the quotes
 
 | To change | Open |
 | --- | --- |
-| Projects, homepage "In the classroom" list | `content/work.js` |
+| Projects | `content/work.js` |
 | Team, chapter leaders, division lists | `content/team.js` |
 | Partner logos, partner names, partner results (`GEND.results`), press | `content/partners.js` |
 | Subjects, videos, student ideas, articles | `content/teach.js` |
-| Map stops, homepage timeline ("How we got here"), year in numbers, chapters | `content/places.js` |
-| Headline numbers, live number link, the three full-screen proofs (`bangs`), menu, email, socials, contact photos, ways to work together (`ways`), media kit text (`kit`) | `content/site.js` |
+| Map stops, the timeline on Impact ("How we got here"), year in numbers, chapters | `content/places.js` |
+| Headline numbers, live number link, the three full-screen proofs (`bangs`), menu, email, socials, the "Partner with us" button (`partner`), contact photos, ways to work together (`ways`), brand colours (`colours`), media kit text (`kit`) | `content/site.js` |
 
 The headline, vision and mission change rarely, so they are written straight into `index.html`. The headline is the `<h1>` near the top.
 
 ### Pages
 | Page | Answers |
 | --- | --- |
-| Home | The proof first, then how we got here, then who works with us |
+| Home | Three proofs, who we are, what the press says, who works with us, how to join in, where we have been |
 | Work | What we have done, project by project |
-| Impact | What it added up to: the learner number, one year counted, people reached per project, student projects, three cities |
-| What We Teach | A short summary and one block of free lessons |
+| Impact | What it added up to: the learner number, year by year, one year counted by city, what students built |
+| What We Teach | Six subjects and the free lessons |
+| Team | Everyone, city by city |
+| Media Kit | Logo files, colours and wording; the PDF holds the full story |
+| Partner with us (`contact.html`) | The form, starting from what the partner has in mind |
 
-"People reached" on the Impact page is built from `facts` in `content/work.js`: any fact with a number and a word like students, children, learners or participants. The old `growth.html` address forwards to `impact.html`.
+Each fact has one home, so nothing is told twice. The closing "Reach out" and the footer come from `assets/js/shell.js` and appear on every page.
+
+### Project pop-up
+A click on any project opens it on top of the page (`assets/js/project.js`). The address changes to `?project=its-id`, so a partner can be sent straight to it, for example `work.html?project=imfi`. `project.html?id=imfi` still works as a full page.
 
 ### Loading screen and slogan pixels
 The loading screen (`assets/js/load.js`) shows once per visit, only when the site is opened on the homepage. It follows what has really loaded, never waits longer than about six seconds, and a click or a key skips it. To change the word or the timing, edit `WORD`, `SHORTEST` and `LIMIT` at the top of the file. To show it only once ever on each device, replace both `sessionStorage` words in `load.js` and the one in `shell.js` with `localStorage`. To remove it, delete the `load.js` line from `index.html`.
@@ -59,17 +65,19 @@ In any content text, write `{learners}`, `{collaborations}` or `{locations}` to 
 ### Add a project
 1. Save the photo as `assets/img/work/my-project.webp` (JPG and PNG also work; about 1400px wide is plenty).
 2. In `content/work.js`, copy one `{ ... },` block, paste it where it should appear, and change the text. Give it a new `id`.
-3. Its card, filter and own page appear automatically. `featured: true` also lists it on the homepage.
+3. Its card, filter and pop-up appear automatically.
 4. With no photo, the card shows the first number in `facts` instead, so put the strongest one first.
 5. On the Work page the first two projects of each group get the large cards. Order them by importance.
 
 ### Add or replace a person
-Save the photo in `assets/img/team/`, then set `name`, `role` and `img` in `content/team.js`. With `img: ""` the page shows their initials. Mentors without a photo go in `divisions` lower in the same file, grouped by city.
+Save the photo in `assets/img/team/` (upright, 4:5, for example 560 x 700 pixels, face in the upper middle), then set `name`, `role` and `img` in `content/team.js`. The page tints every photo blue and shows its own colours under the cursor.
+
+Division members sit lower in the same file, grouped by city. Someone with a photo is `{ name: "...", role: "...", img: "..." }`; someone without is just `"Name"` and appears in the list of names. Bandung and Yogyakarta are lists for now: add photos the same way and the portraits appear.
 
 If a page looks empty after an edit, a comma or quote is missing in the file you just changed.
 
 ### Media kit
-`media-kit.html` builds itself from the same files, so new numbers, results, press and leaders appear there too. Update the date in `kit` when you change it. "Save as PDF" opens the print window and gives two A4 pages.
+The page offers the logo files, the brand colours (click to copy) and one paragraph to copy. "Save as PDF" prints two A4 pages with everything a partner needs: numbers, results, press, subjects, partners and people. The PDF builds itself from the content files. Update the date in `kit` when you change something.
 
 ### Links that fill in the contact form
 `contact.html?about=teach#form` opens the form with a subject chosen (the keys are in `ways`), and `contact.html?project=imfi#form` starts it from a project. Useful in emails to partners.
@@ -85,5 +93,12 @@ Until `formEndpoint` in `content/site.js` has an address, the form opens the vis
 
 ## Animation
 All scroll animation is in `assets/js/motion.js`, the moving background and its colours in `assets/js/sky.js` (the `skies` table), live numbers in `assets/js/live.js`, the map in `assets/js/map.js`. None of them needs touching to change content. Visitors who ask their device for reduced motion get a still version.
+
+### Backgrounds
+Each section picks its background in the HTML:
+
+- `data-sky` is the colour: `dawn`, `night`, `slate`, `royal`, `deep` (dark, white text) or `pale`, `mist` (light; add the class `light` too).
+- `data-shape` is the gradient: `open`, `edge` (the default), `tiles`, `doors`, `sunrise`, `disc` or `folds`. It builds up while the section scrolls by.
+- `data-light` turns the light down, from 1 to 0, where text needs a calmer background.
 
 Libraries: GSAP (standard no-charge licence) and Lenis (MIT), both stored in `assets/js/vendor/`.

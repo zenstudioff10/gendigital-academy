@@ -1,8 +1,9 @@
 /* ------------------------------------------------------------------
    TEAM. img: file inside assets/img/team/. No photo yet? Leave img ""
-   and the person's initials are shown. name: "" shows "Name to be added".
+   and the person appears in the list of names. name: "" shows "Name to be added".
    note is optional: one line under the city name.
    focus / zoom are optional: which point of the photo to keep, and how close.
+   Portraits look best at 4:5 with the face in the upper middle.
    ------------------------------------------------------------------ */
 window.GEND = window.GEND || {};
 
@@ -11,11 +12,11 @@ GEND.team = {
 
   chapters: [
     { city: "Jakarta", people: [
-      { name: "Puti Hezarfena Chandra",       role: "President",               img: "puti.webp", focus: "80% 46%", zoom: 1.7 },
+      { name: "Puti Hezarfena Chandra",       role: "President",               img: "puti.webp" },
       { name: "Laurentia Fay Wongsugoro",     role: "Vice President",          img: "fay.webp" },
       { name: "Heidi Ellin Susilo",           role: "Head of Growth and Development",    img: "heidi.webp" },
-      { name: "Venusza Eugene Neha Suresh",   role: "Co-Head of Growth and Development", img: "venusza.webp", focus: "55% 42%", zoom: 1.9 },
-      { name: "Danzel Adyson",                role: "Head of Curriculum",      img: "danzel.webp", focus: "50% 72%", zoom: 1.25 },
+      { name: "Venusza Eugene Neha Suresh",   role: "Co-Head of Growth and Development", img: "venusza.webp" },
+      { name: "Danzel Adyson",                role: "Head of Curriculum",      img: "danzel.webp" },
       { name: "Gisella Adelyn Harris",        role: "Co-Head of Curriculum",   img: "gisella.webp" },
       { name: "Adrianna Isanto",              role: "Head of Social Media",    img: "adrianna.webp" },
       { name: "Evangelia Karisa",             role: "Co-Head of Social Media", img: "evangelia.webp" }
@@ -36,12 +37,63 @@ GEND.team = {
     ]}
   ],
 
-  /* Everyone else. city: "" keeps the row under the city above it. */
+  /* Everyone else. A person with a photo is a line { name, role, img }; without one, just the name.
+     city: "" keeps the row under the city above it. */
   divisions: [
-    { city: "Jakarta", name: "Curriculum", people: ["Velica Natania", "Kayleen Renee Soetirto", "Dave Smith Pendapotan", "Stevanny Finanda Kirani", "Derwin Aubade", "Cherish Valerie Lau", "Afiyah Khanza Kamila", "Bianca Hendrata", "Rafaela Miracle Jade", "Chloe Arleanna Theopan", "Mazaya Shazia Fajar", "Dave Alexander Jayadi", "Rissa Nadia Adyvka", "Fathaya Agisna Saputri"] },
-    { name: "Growth and Development", people: ["Kazvin Rauly Azka Tjakradinata", "Ervina Aulia Situmorang", "Madelaine Claire Soesanto", "Hana Gracia", "Angelina Raelynn Tahir", "Samantha Grace Tan", "Aurelia Nathanaya Budianto", "Ni Made Ayu Kinarya Larassati", "Audrey Lefline Enge"] },
-    { name: "Social Media", people: ["Airin Azaria Helma Putri", "Renata Aurelia Natalis", "Isabelle Chairunnisa Alinandita", "Hazel Mischa Pangestu", "Lidzie Aulia Asranti", "Arianna Abigail Yapranadi", "Edeline Salim", "Eureka Faradilla Calmeria", "Serafina Aleyza Naiara", "Alisha Evelyn Yohana Putri Ginting", "Cheng Yat Chun Douglas", "Eugenia Joanna Alexandria", "Jansen Thoe", "Laetizia Kayla Ngadio", "Savanna Wicaksono"] },
-    { name: "Student Advisors", people: ["Mischa Alexandra Salim", "Carl Djapardi", "Jove Winston", "Flavia Gabriella", "Keshia Gunawan", "Varick Janiro Hasim", "Natally Agnesia", "Lauren Lasmana"] },
+    { city: "Jakarta", name: "Curriculum", people: [
+      { name: "Velica Natania",          role: "Curriculum Developer",  img: "velica-natania.webp" },
+      { name: "Kayleen Renee Soetirto",  role: "Curriculum Developer",  img: "kayleen-renee-soetirto.webp" },
+      { name: "Dave Smith Pendapotan",   role: "Curriculum Developer",  img: "dave-smith-pendapotan.webp" },
+      { name: "Stevanny Finanda Kirani", role: "Curriculum Developer",  img: "stevanny-finanda-kirani.webp" },
+      { name: "Derwin Aubade",           role: "Curriculum Developer",  img: "derwin-aubade.webp" },
+      { name: "Cherish Valerie Lau",     role: "Curriculum Mentor",     img: "cherish-valerie-lau.webp" },
+      { name: "Afiyah Khanza Kamila",    role: "Curriculum Mentor",     img: "afiyah-khanza-kamila.webp" },
+      { name: "Bianca Hendrata",         role: "Curriculum Mentor",     img: "bianca-hendrata.webp" },
+      { name: "Rafaela Miracle Jade",    role: "Curriculum Mentor",     img: "rafaela-miracle-jade.webp" },
+      { name: "Chloe Arleanna Theopan",  role: "Curriculum Mentor",     img: "chloe-arleanna-theopan.webp" },
+      { name: "Mazaya Shazia Fajar",     role: "Curriculum Mentor",     img: "mazaya-shazia-fajar.webp" },
+      { name: "Dave Alexander Jayadi",   role: "Curriculum Mentor",     img: "dave-alexander-jayadi.webp" },
+      { name: "Rissa Nadia Adyvka",      role: "Curriculum Mentor",     img: "rissa-nadia-adyvka.webp" },
+      { name: "Fathaya Agisna Saputri",  role: "Curriculum Mentor",     img: "fathaya-agisna-saputri.webp" }
+    ] },
+    { name: "Growth and Development", people: [
+      { name: "Kazvin Rauly Azka Tjakradinata", role: "Development Officer",   img: "kazvin-rauly-azka-tjakradinata.webp" },
+      { name: "Ervina Aulia Situmorang",        role: "Development Officer",   img: "ervina-aulia-situmorang.webp" },
+      { name: "Madelaine Claire Soesanto",      role: "Development Officer",   img: "madelaine-claire-soesanto.webp" },
+      { name: "Hana Gracia",                    role: "Development Officer",   img: "hana-gracia.webp" },
+      { name: "Angelina Raelynn Tahir",         role: "Development Officer",   img: "angelina-raelynn-tahir.webp" },
+      { name: "Samantha Grace Tan",             role: "Finance",               img: "samantha-grace-tan.webp" },
+      { name: "Aurelia Nathanaya Budianto",     role: "Finance",               img: "aurelia-nathanaya-budianto.webp" },
+      { name: "Ni Made Ayu Kinarya Larassati",  role: "Finance",               img: "ni-made-ayu-kinarya-larassati.webp" },
+      { name: "Audrey Lefline Enge",            role: "Finance",               img: "audrey-lefline-enge.webp" }
+    ] },
+    { name: "Social Media", people: [
+      { name: "Airin Azaria Helma Putri",           role: "Graphic Designer",      img: "airin-azaria-helma-putri.webp" },
+      { name: "Renata Aurelia Natalis",             role: "Graphic Designer",      img: "renata-aurelia-natalis.webp" },
+      { name: "Isabelle Chairunnisa Alinandita",    role: "Graphic Designer",      img: "isabelle-chairunnisa-alinandita.webp" },
+      { name: "Hazel Mischa Pangestu",              role: "Graphic Designer",      img: "hazel-mischa-pangestu.webp" },
+      { name: "Lidzie Aulia Asranti",               role: "PR Officer",            img: "lidzie-aulia-asranti.webp" },
+      { name: "Arianna Abigail Yapranadi",          role: "PR Officer",            img: "arianna-abigail-yapranadi.webp" },
+      { name: "Edeline Salim",                      role: "Content Writer",        img: "edeline-salim.webp" },
+      { name: "Eureka Faradilla Calmeria",          role: "Content Writer",        img: "eureka-faradilla-calmeria.webp" },
+      { name: "Serafina Aleyza Naiara",             role: "Content Writer",        img: "serafina-aleyza-naiara.webp" },
+      { name: "Alisha Evelyn Yohana Putri Ginting", role: "Content Writer",        img: "alisha-evelyn-yohana-putri-ginting.webp" },
+      { name: "Cheng Yat Chun Douglas",             role: "Video Editor",          img: "cheng-yat-chun-douglas.webp" },
+      { name: "Eugenia Joanna Alexandria",          role: "Video Editor",          img: "eugenia-joanna-alexandria.webp" },
+      { name: "Jansen Thoe",                        role: "Video Editor",          img: "jansen-thoe.webp" },
+      { name: "Laetizia Kayla Ngadio",              role: "Social Media Manager",  img: "laetizia-kayla-ngadio.webp" },
+      { name: "Savanna Wicaksono",                  role: "Website Developer",     img: "savanna-wicaksono.webp" }
+    ] },
+    { name: "Student Advisors", people: [
+      { name: "Mischa Alexandra Salim", role: "Student Advisor",       img: "mischa-alexandra-salim.webp" },
+      { name: "Carl Djapardi",          role: "Student Advisor",       img: "carl-djapardi.webp" },
+      { name: "Jove Winston",           role: "Student Advisor",       img: "jove-winston.webp" },
+      { name: "Flavia Gabriella",       role: "Student Advisor",       img: "flavia-gabriella.webp" },
+      { name: "Keshia Gunawan",         role: "Student Advisor",       img: "keshia-gunawan.webp" },
+      { name: "Varick Janiro Hasim",    role: "Student Advisor",       img: "varick-janiro-hasim.webp" },
+      { name: "Natally Agnesia",        role: "Student Advisor",       img: "natally-agnesia.webp" },
+      { name: "Lauren Lasmana",         role: "Student Advisor",       img: "lauren-lasmana.webp" }
+    ] },
 
     { city: "Bandung", name: "Curriculum", people: ["Diva Cherylla", "Maheswara Bayu", "Rasikha Zafiraliya", "Nayla Izzati", "Nicholas Keandre", "Jonathan Valensius"] },
     { name: "Growth and Development", people: ["Mugia Micinta", "Richard Yahya", "Haegen", "Keane Putra Lim", "Jessica Angelina"] },

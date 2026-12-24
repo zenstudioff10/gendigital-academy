@@ -22,7 +22,7 @@
 
 <main id="main">
   <!-- Opening. The headline is here; the three numbers are in content/site.js. -->
-  <section class="hero" data-sky="dawn">
+  <section class="hero" data-sky="dawn" data-shape="open">
     <div class="hero-stage">
       <div class="hero-text">
         <svg class="glass-folder" viewBox="0 0 220 176" aria-hidden="true">
@@ -35,60 +35,51 @@
         </svg>
         <h1><span class="line"><span>Raised to <em>raise,</em></span></span> <span class="line"><span>Reached to <em>reach,</em></span></span> <span class="line"><span>Changed to <em>change.</em></span></span></h1>
         <p class="lead">Student-run digital and AI literacy, in communities across Indonesia since 2018.</p>
-        <div class="actions"><a class="button" href="contact.html">Work with us</a><a class="button glass" href="media-kit.html">Media kit</a></div>
+        <div class="actions"><a class="button" href="contact.html">Partner with us</a><a class="button soft" href="media-kit.html">Media kit</a></div>
       </div>
       <div class="stats-row" id="stats"></div>
     </div>
   </section>
 
   <!-- Three proofs, one screen each: "bangs" in content/site.js. -->
-  <section class="bangs" data-sky="night" aria-label="Three things we have done">
+  <section class="bangs" data-sky="royal" data-shape="doors" aria-label="Three things we have done">
     <div class="bangs-stage" id="bangs"></div>
   </section>
 
-  <!-- How we got here: "timeline" in content/places.js. -->
-  <section class="road" data-sky="night">
-    <div class="road-stage">
-      <h2>How we <em>got here</em></h2>
-      <ol class="road-line" id="road"></ol>
-    </div>
-  </section>
-
-  <section class="about section wrap" data-sky="deep">
+  <section class="about section wrap" data-sky="slate">
     <svg class="thread" viewBox="0 0 1000 1600" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="th" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#4f98d2"/></linearGradient></defs>
       <path pathLength="1" fill="none" stroke="url(#th)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M930 0C1010 190 860 330 900 470C960 660 420 610 330 780C230 960 900 960 830 1180C760 1390 240 1300 190 1600"/>
     </svg>
     <h2>Who <em>are</em> we?</h2>
     <p class="about-text"><strong>GenDigital Academy</strong> is a digital literacy organisation run by students. We started with 15 children and a few borrowed tablets. The aim has not changed: give underprivileged children the chance to discover the frontiers of technology.</p>
-    <div class="actions"><a class="button" href="impact.html">See our impact</a><a class="button glass" href="team.html">Meet the team</a></div>
     <div class="creed">
       <div class="duo disc-photo"><img src="assets/img/work/home-vision.webp" width="800" height="533" loading="lazy" alt="A young girl reading a picture book at a table"></div>
-      <div class="creed-card glass"><h3>Vision</h3><p>Propelling Indonesia's youth into the digital age.</p></div>
-      <div class="creed-card glass"><h3>Mission</h3><p>Fostering a digitally literate society for every Indonesian citizen in 2030.</p></div>
+      <div class="creed-text"><h3>Vision</h3><p>Propelling Indonesia's youth into the digital age.</p></div>
+      <div class="creed-text"><h3>Mission</h3><p>Fostering a digitally literate society for every Indonesian citizen in 2030.</p></div>
       <div class="duo disc-photo"><img src="assets/img/work/tablet-girls.webp" width="1024" height="768" loading="lazy" alt="Four children sitting on the floor with a tablet"></div>
     </div>
   </section>
 
-  <section class="section wrap light" data-sky="pale">
-    <h2>Who we <em>work</em> with</h2>
-    <p class="lead" style="margin-top:1.6rem">Companies, universities and national NGOs bring us the community. We bring the class and the mentors. Microsoft, Kemenkomdigi and Tokopedia Academy helped us strengthen the curriculum.</p>
-    <div class="steps" id="results"></div>
-    <div class="slide" data-way="-1"><ul class="logos" id="logos"></ul></div>
-    <div class="slide-note"><p class="lead">Also teaching, building or hosting with us:</p><button class="button glass" type="button" id="slide-stop" hidden>Pause</button></div>
-    <div class="slide" data-way="1"><ul class="names" id="names"></ul></div>
+  <!-- The light rises behind the quotes and becomes the pale section after it. -->
+  <section class="press section wrap" data-sky="night" data-shape="sunrise">
+    <h2>People are <em>talking</em></h2>
+    <div class="quotes" id="press"></div>
   </section>
 
-  <section class="press section" data-sky="night">
-    <div class="wrap"><h2>People are <em>talking</em></h2><div class="bubbles" id="press"></div></div>
-    <canvas class="crowd" aria-hidden="true"></canvas>
+  <section class="section wrap light" data-sky="pale">
+    <h2>Who we <em>work</em> with</h2>
+    <p class="lead" style="margin-top:1.6rem">Companies, universities and national NGOs bring us the community. We bring the class and the mentors.</p>
+    <div class="steps" id="results"></div>
+    <div class="actions" style="margin-top:2.2rem"><a class="button" href="work.html">See every project</a></div>
+    <div class="slide" data-way="-1"><ul class="logos" id="logos"></ul></div>
+    <div class="slide" data-way="1"><ul class="names" id="names"></ul></div>
+    <div class="slide-note"><button class="button soft" type="button" id="slide-stop" hidden>Pause</button></div>
   </section>
 
   <section class="section wrap" data-sky="deep">
-    <h2>In the <em>classroom</em></h2>
-    <p class="lead" style="margin-top:1.6rem">Classes with foundations, reading parks and children's homes.</p>
-    <div class="rows" id="rows"></div>
-    <div class="actions" style="margin-top:2.5rem"><a class="button" href="work.html">All our work</a><a class="button glass" href="impact.html">What it added up to</a></div>
+    <h2>Ways to <em>work</em> together</h2>
+    <ul class="ways" id="ways"></ul>
   </section>
 
   <section class="map-track" data-sky="night">
@@ -101,30 +92,9 @@
   </section>
 
   <!-- Shows only while "next" in content/places.js lists an event that has not passed. -->
-  <section class="section wrap next" id="next" data-sky="deep" hidden></section>
-
-  <section class="discs-track light" data-sky="pale">
-    <div class="discs-stage">
-      <div class="discs-head"><h2>What we <em>teach</em></h2></div>
-      <div class="topics" id="topics"></div>
-    </div>
-  </section>
-  <div class="light discs-end wrap" data-sky="pale"><a class="button" href="teach.html">Inside the classes</a></div>
-
-  <section class="section wrap" data-sky="deep">
-    <div class="ways">
-      <h2>Ways to <em>work</em> together</h2>
-      <ul class="chain" id="ways"></ul>
-    </div>
-  </section>
-
-  <section class="invite wrap" data-sky="night">
-    <h2 class="halo">Reach <em>out</em></h2>
-    <p class="lead">Tell us who you want to reach, and we will plan the first class together.</p>
-    <div class="actions"><a class="button" href="contact.html">Contact us</a><a class="button glass" href="media-kit.html">Read the media kit</a></div>
-  </section>
+  <section class="section wrap next" id="next" data-sky="slate" hidden></section>
 </main>
-<footer class="foot" data-sky="night" data-foot></footer>
+<footer class="foot" data-sky="slate" data-light=".6" data-foot></footer>
 
 <script defer src="assets/js/vendor/gsap.min.js"></script>
 <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
@@ -133,13 +103,13 @@
 <script defer src="content/site.js"></script>
 <script defer src="content/work.js"></script>
 <script defer src="content/partners.js"></script>
-<script defer src="content/teach.js"></script>
 <script defer src="content/places.js"></script>
 <script defer src="assets/js/shell.js"></script>
 <script defer src="assets/js/live.js"></script>
 <script defer src="assets/js/sky.js"></script>
 <script defer src="assets/js/map.js"></script>
 <script defer src="assets/js/home.js"></script>
+<script defer src="assets/js/project.js"></script>
 <script defer src="assets/js/pixels.js"></script>
 <script defer src="assets/js/motion.js"></script>
 </body>

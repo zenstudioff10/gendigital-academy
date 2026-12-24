@@ -17,7 +17,8 @@ GEND.site = {
     { name: "YouTube",   url: "https://www.youtube.com/channel/UCyV_4BVnfFVGvsptAQPwxJg" }
   ],
 
-  /* Media kit page. {learners} in a text shows the live number. Update "updated" whenever a number changes. */
+  /* Media kit. "about" shows on the page; everything together is what "Save as PDF" prints.
+     {learners} in a text shows the live number. Update "updated" whenever a number changes. */
   kit: {
     legal: "Yayasan Gerakan Generasi Digital",
     updated: "December 2026",
@@ -32,7 +33,7 @@ GEND.site = {
     goal: "5,000 new digital learners in Jakarta, Bandung and Yogyakarta within a year of Code the Future 2026, with a focus on AI literacy."
   },
 
-  /* Ways to help: homepage, contact page and media kit. key matches the contact form. */
+  /* Ways to work together: the homepage list and the choices in the contact form. key links the two. */
   ways: [
     { key: "tools", title: "Give access to tools", text: "AI credits, software and devices go straight into workshops and student projects." },
     { key: "teach", title: "Teach a series with us", text: "Your specialists and our mentors, one class at a time. KPMG and ISCO Foundation did this in 2025." },
@@ -45,8 +46,15 @@ GEND.site = {
     { label: "Work",          url: "work.html" },
     { label: "Impact",        url: "impact.html" },
     { label: "What We Teach", url: "teach.html" },
-    { label: "Team",          url: "team.html" }
+    { label: "Team",          url: "team.html" },
+    { label: "Media Kit",     url: "media-kit.html" }
   ],
+
+  /* The white button at the end of the menu. */
+  partner: { label: "Partner with us", url: "contact.html" },
+
+  /* Brand colours on the media kit page. Click one there to copy its code. */
+  colours: [["Night", "#101922"], ["Deep", "#194766"], ["Steel", "#719CBC"], ["Mist", "#ABBFD6"], ["White", "#FFFFFF"]],
 
   /* LIVE NUMBERS. Paste the CSV link of a published Google Sheet and the learner,
      collaboration and location numbers follow the sheet on every page, with no
@@ -76,7 +84,7 @@ GEND.site = {
     { img: "assets/img/work/hour-of-code.webp", alt: "Children holding an Hour of Code banner" }
   ],
 
-  /* The three folders under the homepage headline, also used on Impact and the media kit. blue: true means the photo is already tinted. */
+  /* The three folders under the homepage headline, also printed in the media kit. blue: true means the photo is already tinted. */
   stats: [
     { key: "learners",       value: 8300, suffix: "+", label: "learners",       blue: true, img: "assets/img/stat-learners.webp",      alt: "A large class of children cheering with their GenDigital mentors" },
     { key: "collaborations", value: 50,   suffix: "+", label: "collaborations", blue: true, img: "assets/img/work/code-the-future.webp", alt: "The GenDigital team with guests at Code the Future 2026" },

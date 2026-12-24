@@ -14,23 +14,26 @@
   G.facts = (list) => !list || !list.length ? "" :
     `<dl class="facts">${list.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl>`;
 
-  /* Ways to help: linked pills that open the contact form on the right subject. */
+  /* Ways to work together: each row opens the contact form on the right subject. */
   const ways = $("#ways");
-  if (ways) ways.innerHTML = G.site.ways.map((w) => `<li class="glass"><a href="contact.html?about=${w.key}#form"><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></a></li>`).join("");
+  if (ways) ways.innerHTML = G.site.ways.map((w) => `<li class="rise"><a href="contact.html?about=${w.key}#form"><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></a></li>`).join("");
 
   const file = location.pathname.split("/").pop() || "index.html";
   const here = file === "project.html" ? "work.html" : file;
   const s = G.site;
-  const links = s.nav.concat({ label: "Contact", url: "contact.html" });
+  const links = s.nav, ask = s.partner;
 
   $("[data-head]").innerHTML =
     `<a class="brand" href="index.html" aria-label="GenDigital Academy, home"><img src="assets/img/logo.webp" width="460" height="176" alt=""></a>
      <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span><i></i><i></i></span></button>
-     <nav class="nav" id="nav" aria-label="Main">${links.map((l) => `<a href="${l.url}"${l.url === here ? ' aria-current="page"' : ""}>${esc(l.label)}</a>`).join("")}</nav>`;
+     <nav class="nav" id="nav" aria-label="Main">${links.map((l) => `<a href="${l.url}"${l.url === here ? ' aria-current="page"' : ""}>${esc(l.label)}</a>`).join("")}<a class="button" href="${ask.url}"${ask.url === here ? ' aria-current="page"' : ""}>${esc(ask.label)}</a></nav>`;
 
   /* The header turns dark on light over pale sections. */
-  const tone = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.documentElement.classList.toggle("over-light", e.target.dataset.sky === "pale"); }), { rootMargin: "-44px 0px -94% 0px" });
+  const tone = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.documentElement.classList.toggle("over-light", /^(pale|mist)$/.test(e.target.dataset.sky)); }), { rootMargin: "-44px 0px -94% 0px" });
   requestAnimationFrame(() => $$("[data-sky]").forEach((el) => tone.observe(el)));
+
+  const moved = () => document.documentElement.classList.toggle("scrolled", scrollY > 24);
+  addEventListener("scroll", moved, { passive: true }); moved();
 
   const burger = $(".burger"), nav = $("#nav");
   const toggle = (open) => {
@@ -43,9 +46,11 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { toggle(false); burger.focus(); } });
   matchMedia("(min-width: 861px)").addEventListener("change", () => toggle(false));
 
+  /* The footer closes every page with the same invitation, so pages do not repeat it. */
   $("[data-foot]").innerHTML =
-    `<div class="foot-grid">
-       <div><p>Digital and AI literacy for Indonesia, taught by students since 2018.</p><p><a class="textlink" href="mailto:${s.email}">${s.email}</a></p><p style="margin-top:1.2rem"><a class="button glass" href="media-kit.html">Media kit</a></p></div>
+    `${here === ask.url ? "" : `<div class="foot-ask"><h2>Reach <em>out</em></h2><div><p class="lead">Tell us who you want to reach, and we will plan the first class together.</p><div class="actions"><a class="button" href="${ask.url}">${esc(ask.label)}</a><a class="button soft" href="mailto:${s.email}">Email us</a></div></div></div>`}
+     <div class="foot-grid">
+       <p>Digital and AI literacy for Indonesia, taught by students since 2018.<br><a class="textlink" href="mailto:${s.email}">${s.email}</a></p>
        <ul>${links.map((l) => `<li><a href="${l.url}">${esc(l.label)}</a></li>`).join("")}</ul>
        <ul>${s.social.map((l) => `<li><a href="${l.url}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join("")}</ul>
      </div>

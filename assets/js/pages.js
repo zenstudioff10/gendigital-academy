@@ -15,7 +15,7 @@
   /* ---- Work ---- */
   on("#cards", (box) => {
     const bar = $("#filters"), types = Object.entries(G.workTypes);
-    bar.innerHTML = [["all", "Everything"], ...types].map(([k, l]) => `<button type="button" class="glass" data-type="${k}">${esc(l)} <small>${G.work.filter((w) => k === "all" || w.type === k).length}</small></button>`).join("");
+    bar.innerHTML = [["all", "Everything"], ...types].map(([k, l]) => `<button type="button" data-type="${k}">${esc(l)} <small>${G.work.filter((w) => k === "all" || w.type === k).length}</small></button>`).join("");
     const show = (type) => {
       if (!G.workTypes[type]) type = "all";
       const list = G.work.filter((w) => type === "all" || w.type === type);
@@ -45,12 +45,12 @@
     body.innerHTML = `${w.img ? `<figure class="cover"><img src="assets/img/work/${w.img}" alt="${esc(w.alt)}"></figure>` : ""}
       <div class="article"><div class="article-body">${w.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
       <aside>${facts(w.facts)}${w.links.map(([l, u]) => `<p><a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(l)}</a></p>`).join("")}<p style="margin-top:2rem"><a class="button" href="contact.html?project=${w.id}#form">Plan something similar</a></p></aside></div>
-      <div class="actions" style="margin-top:4rem"><a class="button glass" href="project.html?id=${next.id}">Next: ${esc(next.title)}</a><a class="button glass" href="work.html">All projects</a></div>`;
+      <div class="actions" style="margin-top:4rem"><a class="button soft" href="project.html?id=${next.id}">Next: ${esc(next.title)}</a><a class="button soft" href="work.html">All projects</a></div>`;
   });
 
   /* ---- What We Teach ---- */
   on("#videos", (box) => {
-    $("#topics").innerHTML = G.topics.map((t) => `<article class="topic rise"><div class="vinyl"><img src="${t.img}" alt="" loading="lazy"></div><div><h2 class="topic-title">${esc(t.title)}</h2><p class="lead">${esc(t.text)}</p><small>${esc(t.seen)}</small></div></article>`).join("");
+    $("#topics").innerHTML = G.topics.map((t) => `<article class="topic"><div class="vinyl"><img src="${t.img}" alt="" loading="lazy"></div><div class="topic-text"><h2>${esc(t.title)}</h2><p class="lead">${esc(t.text)}</p><small>${esc(t.seen)}</small></div></article>`).join("");
     /* One row at a time: a button per video set, then the articles. */
     const bar = $("#sets"), sets = G.videoSets.map((v) => v.title).concat("Articles");
     const show = (i) => {
@@ -59,7 +59,7 @@
         ? `<div class="video-row">${G.videoSets[i].videos.map((v) => `<a class="video" data-id="${v.id}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" width="320" height="180" alt=""><span>${esc(v.title)}</span></a>`).join("")}</div>`
         : `<div class="rows" style="margin-top:0">${G.articles.map((a) => `<a style="grid-template-columns:1fr auto" href="${a.url}" target="_blank" rel="noopener"><strong>${esc(a.title)}</strong><span>${esc(a.date)}</span></a>`).join("")}</div>`;
     };
-    bar.innerHTML = sets.map((t) => `<button type="button" class="glass">${esc(t)}</button>`).join("");
+    bar.innerHTML = sets.map((t) => `<button type="button">${esc(t)}</button>`).join("");
     $$("button", bar).forEach((b, i) => b.onclick = () => show(i)); show(0);
     const box2 = $("#player");
     box.onclick = (e) => {
@@ -75,36 +75,49 @@
   });
 
   /* ---- Impact ---- */
-  on("#year", (box) => {
-    const y = G.year, most = Math.max(...y.cities.map((c) => c[1]));
-    box.innerHTML = `<div class="year-total"><b class="fade">${y.total.toLocaleString("en")}</b><p>people taught in <strong>${y.sessions} sessions</strong> during ${esc(y.title)}</p></div>
-      <ul class="shares">${y.cities.map(([city, n]) => `<li class="share"><h3>${esc(city)}</h3><b>${n.toLocaleString("en")}</b><div style="--w:${(n / most * 100).toFixed(1)}%"><i></i></div></li>`).join("")}</ul>`;
-    /* The largest group of people in each project's facts. */
-    const people = /student|children|participant|learner|sign-up|people/i;
-    $("#ledger").innerHTML = G.work.map((w) => [w, w.facts.filter(([n, l]) => count(n) && people.test(l)).sort((a, b) => count(b[0]) - count(a[0]))[0]])
-      .filter(([, f]) => f).sort((a, b) => count(b[1][0]) - count(a[1][0]))
-      .map(([w, [n, l]]) => `<a class="rise" href="project.html?id=${w.id}"><b>${esc(n)}</b><div><strong>${esc(w.title)}</strong><span>${esc(l)}. ${esc(w.partner)}</span></div><time>${w.year}</time></a>`).join("");
+  on("#road", (list) => {
+    list.innerHTML = `<li class="road-beam" aria-hidden="true"><i></i></li>` + G.timeline.map((t) =>
+      `<li class="stop"><strong>${esc(t.year)}</strong><div><h3>${esc(t.big)}</h3><p>${esc(t.text)}</p></div></li>`).join("");
+    const y = G.year, most = Math.max(...y.cities.map((c) => c[1])), more = (city) => G.chapters.find((c) => c.city === city) || {};
+    $("#year").innerHTML = `<div class="year-total"><b class="fade">${y.total.toLocaleString("en")}</b><p>people taught in <strong>${y.sessions} sessions</strong> during ${esc(y.title)}</p></div>
+      <ul class="shares">${y.cities.map(([city, n]) => { const c = more(city); return `<li class="share"><h3>${esc(city)}</h3><b>${n.toLocaleString("en")}</b><div style="--w:${(n / most * 100).toFixed(1)}%"><i></i></div><p>${esc(c.text)}${c.url ? ` <a class="textlink" href="${c.url}" target="_blank" rel="noopener">Instagram</a>` : ""}</p></li>`; }).join("")}</ul>`;
     $("#solutions").innerHTML = G.studentProjects.map((t) => `<li class="rise">${esc(t)}</li>`).join("");
-    $("#chapters").innerHTML = G.chapters.map((c) => `<article class="chapter glass rise"><div><h3>${esc(c.city)}</h3><p class="quiet">${esc(c.role)}</p><p>${esc(c.text)}</p>${c.img ? facts(c.facts) : ""}${c.url ? `<p><a class="textlink" href="${c.url}" target="_blank" rel="noopener">${esc(c.city)} on Instagram</a></p>` : ""}</div>${c.img ? `<figure class="duo"><img src="${c.img}" alt="${esc(c.alt)}" loading="lazy"></figure>` : `<div class="numbers"><dl class="facts" style="margin:0;gap:2rem 3.5rem">${c.facts.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl></div>`}</article>`).join("");
   });
 
-  /* ---- Team ---- */
+  /* ---- Team: city by city, leaders first, then every division ---- */
   on("#founder", (box) => {
     const T = G.team, f = T.founder;
-    const face = (p) => p.img ? `<img src="assets/img/team/${p.img}" alt="${esc(p.name)}" loading="lazy"${p.focus ? ` style="object-position:${p.focus};transform-origin:${p.focus};scale:${p.zoom || 1}"` : ""}>` : `<b aria-hidden="true">${p.name ? esc(p.name.split(" ").map((s) => s[0]).slice(0, 2).join("")) : "?"}</b>`;
+    const face = (p) => `<img src="assets/img/team/${p.img}" alt="${esc(p.name)}" loading="lazy" width="560" height="700"${p.focus ? ` style="object-position:${p.focus};transform-origin:${p.focus};scale:${p.zoom || 1}"` : ""}>`;
+    const person = (p, i) => `<li class="person rise" style="--i:${i % 6}"><figure>${face(p)}</figure><h4>${esc(p.name)}</h4><p>${esc(p.role)}</p></li>`;
+    /* People with a photo get a portrait. People without one are listed by name, with no empty frame. */
+    const group = (people, cls) => {
+      const all = people.map((p) => typeof p === "string" ? { name: p } : p), seen = all.filter((p) => p.img), rest = all.filter((p) => !p.img);
+      /* The number of columns that leaves the last row fullest. */
+      const cols = [8, 7, 6, 5].map((c) => [((c - seen.length % c) % c) * 2 - c, c]).sort((a, b) => a[0] - b[0])[0][1];
+      return (seen.length ? `<ul class="people ${cls}" style="--cols:${cols}">${seen.map(person).join("")}</ul>` : "") + (rest.length ? `<ul class="names-only ${cls}">${rest.map((p) => `<li>${esc(p.name || "Name to be added")}${p.role ? `<span>${esc(p.role)}</span>` : ""}</li>`).join("")}</ul>` : "");
+    };
     box.innerHTML = `<figure>${face(f)}</figure><div><blockquote>“Let's build a future where equal access to technology is a reality for all of us, together!”</blockquote><p><strong>${esc(f.name)}</strong>, ${esc(f.role)}</p><p>${f.links.map(([l, u]) => `<a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(" &nbsp; ")}</p></div>`;
-    $("#chapters-team").innerHTML = T.chapters.map((c) => `<div class="people-head"><h2>${esc(c.city)}</h2>${c.instagram ? `<a class="textlink" href="${c.instagram}" target="_blank" rel="noopener">Instagram</a>` : ""}</div>${c.note ? `<p class="quiet people-note">${esc(c.note)}</p>` : ""}<ul class="people">${c.people.map((p, i) => `<li class="person rise" style="--i:${i % 4}"><figure>${face(p)}</figure><h3>${p.name ? esc(p.name) : "Name to be added"}</h3><p class="quiet">${esc(p.role)}</p></li>`).join("")}</ul>`).join("");
-    $("#divisions").innerHTML = T.divisions.map((d) => `${d.city ? `<h3 class="division-city">${esc(d.city)}</h3>` : ""}<div class="division rise"><h4>${esc(d.name)}</h4><ul>${d.people.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`).join("");
+    let city = ""; const own = {};
+    T.divisions.forEach((d) => { city = d.city || city; (own[city] = own[city] || []).push(d); });
+    $("#team").innerHTML = T.chapters.map((c) => `<div class="city"><div class="people-head"><h2>${esc(c.city)}</h2>${c.instagram ? `<a class="textlink" href="${c.instagram}" target="_blank" rel="noopener">${esc(c.city)} on Instagram</a>` : ""}</div>${c.note ? `<p class="people-note">${esc(c.note)}</p>` : ""}${group(c.people, "lead-row")}
+      ${(own[c.city] || []).map((d) => `<div class="division"><h3>${esc(d.name)}</h3>${group(d.people, "small")}</div>`).join("")}</div>`).join("");
   });
 
-  /* ---- Media kit: written entirely from the content files ---- */
+  /* ---- Media kit. #brand is the page; #kit is the printed sheet. Both come from the content files. ---- */
   on("#kit", (box) => {
     const s = G.site, k = s.kit, dl = (list) => `<dl class="kit-list">${list.map(([a, b, n]) => `<div><dt>${esc(a)}${n ? `<b>${esc(n)}</b>` : ""}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
     const block = (title, html, cls) => `<section class="${cls || ""}"><h2>${title}</h2>${html}</section>`;
     const lead = (c) => c.people.filter((p) => /^(Vice )?President$/.test(p.role)).map((p) => `${esc(p.name)} (${esc(p.role)})`).join(", ");
+    $("#brand").innerHTML = `<div class="logos-pair">
+        <div class="on-dark"><img src="assets/img/gendigital-logo-white.png" width="460" height="176" alt="GenDigital Academy logo in white"><a class="textlink" href="assets/img/gendigital-logo-white.png" download>White logo, PNG</a></div>
+        <div class="on-light"><img src="assets/img/gendigital-logo-dark.png" width="460" height="176" alt="GenDigital Academy logo in black"><a class="textlink" href="assets/img/gendigital-logo-dark.png" download>Black logo, PNG</a></div>
+      </div>
+      <ul class="colours">${s.colours.map(([n, c]) => `<li><button type="button" data-hex="${c}" style="--c:${c}"${parseInt(c.slice(1, 3), 16) > 100 ? ' class="bright"' : ""}><span>${esc(n)}</span><b>${c}</b></button></li>`).join("")}</ul>
+      <div class="wording"><h2>In <em>one</em> paragraph</h2><div><p id="kit-about">${esc(k.about)}</p><button class="button" type="button" id="kit-copy">Copy this paragraph</button><p class="small">Registered as ${esc(k.legal)}.</p></div></div>
+      <p class="status" role="status" id="kit-say"></p>`;
     box.innerHTML = `<header><img src="assets/img/logo.webp" width="460" height="176" alt="GenDigital Academy"><p>${esc(k.legal)}<br>Updated ${esc(k.updated)}</p></header>
       <ul class="kit-numbers">${s.stats.map((n) => `<li><b class="fade" data-live="${n.key}">${G.now[n.key]}</b><span>${esc(n.label)}</span></li>`).join("")}</ul>`
-      + block("About", `<p id="kit-about">${esc(k.about)}</p><button class="button glass" type="button" id="kit-copy">Copy this paragraph</button>`, "wide")
+      + block("About", `<p>${esc(k.about)}</p>`, "wide")
       + block("Recognition", dl(k.proof.map(([a, b]) => [a, esc(b)])))
       + block("Results with partners", dl(G.results.map((r) => [r.partner, esc(r.text), r.number])))
       + block(esc(k.year.label), facts(k.year.facts), "wide")
@@ -113,20 +126,21 @@
       + block("Partners", `<p>${G.logos.map((l) => l.name).concat(G.partnerNames).map(esc).join(", ")}.</p>`, "wide")
       + block("In the press", dl(G.press.map((p) => [p.outlet, `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.text)}</a> ${esc(p.date)}`])))
       + block("People", dl([[G.team.founder.name, esc(G.team.founder.role)], ...G.team.chapters.map((c) => [c.city, lead(c)])]) + `<p class="kit-goal"><strong>Contact.</strong> <a href="mailto:${s.email}">${s.email}</a></p>`);
+    const copy = async (b, text, el, back) => { let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; } el.textContent = ok ? "Copied" : "Copy did not work"; $("#kit-say").textContent = ok ? `Copied ${back}` : ""; setTimeout(() => el.textContent = back, 1600); };
     $("#kit-save").onclick = () => print();
-    $("#kit-copy").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText($("#kit-about").textContent); b.textContent = "Copied"; } catch { b.textContent = "Copy did not work"; } setTimeout(() => b.textContent = "Copy this paragraph", 1800); };
+    $("#kit-copy").onclick = (e) => copy(e.currentTarget, $("#kit-about").textContent, e.currentTarget, "Copy this paragraph");
+    $$("[data-hex]").forEach((b) => b.onclick = () => copy(b, b.dataset.hex, $("b", b), b.dataset.hex));
   });
 
   /* ---- Contact ---- */
   on("#form", (form) => {
     const s = G.site, say = $(".status", form);
-    $("#channels").innerHTML = [{ name: s.email, url: "mailto:" + s.email }, ...s.social].map((c) => `<a href="${c.url}"${c.url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${esc(c.name)}</a>`).join("");
+    $("#choices").innerHTML = [...s.ways, { key: "press", title: "Press" }, { key: "other", title: "Something else" }].map((w, i) => `<label><input type="radio" name="subject" value="${esc(w.title)}" data-key="${w.key}"${i ? "" : " checked"}><span>${esc(w.title)}</span></label>`).join("");
     /* Links elsewhere on the site can open the form on the right subject. */
-    const ask = new URLSearchParams(location.search), pick = (k) => { const o = $(`option[data-key="${k}"]`, form); if (o) o.selected = true; };
+    const ask = new URLSearchParams(location.search), pick = (k) => { const o = $(`input[data-key="${k}"]`, form); if (o) o.checked = true; };
     if (ask.has("about")) pick(ask.get("about"));
     const seen = ask.has("project") && G.work && G.work.find((w) => w.id === ask.get("project"));
     if (seen) { pick("teach"); form.message.value = `We read about "${seen.title}" with ${seen.partner} and would like to plan something similar.\n\n`; }
-    $("#ways").onclick = (e) => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); pick(new URL(a.href).searchParams.get("about")); brief(); form.scrollIntoView({ block: "start" }); form.first.focus({ preventScroll: true }); };
 
     /* The brief: a file that fills up as the form does. */
     const need = ["first", "last", "email", "organisation", "message"], paper = $("#brief");
@@ -139,9 +153,9 @@
       paper.style.setProperty("--done", pc / 100);
     }
     form.addEventListener("input", brief); brief();
-    $("[data-copy]", paper).onclick = async (e) => {
+    $("[data-copy]", form).onclick = async (e) => {
       const b = e.currentTarget; try { await navigator.clipboard.writeText(lines().text); b.textContent = "Copied"; } catch { b.textContent = "Copy did not work"; }
-      setTimeout(() => b.textContent = "Copy the brief", 1800);
+      setTimeout(() => b.textContent = "Copy as text", 1800);
     };
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -150,7 +164,7 @@
       if (!s.formEndpoint) {
         const text = `${d.message}\n\n${d.first} ${d.last}${d.organisation ? "\n" + d.organisation : ""}\n${d.email}`;
         location.href = `mailto:${s.email}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(text)}`;
-        say.textContent = `Your email app should now be open with the message ready to send. If not, copy the brief and send it to ${s.email}.`;
+        say.textContent = `Your email app should now be open with the message ready to send. If not, use "Copy as text" and send it to ${s.email}.`;
         return;
       }
       const b = $("button", form); b.disabled = true; say.textContent = "Sending…";

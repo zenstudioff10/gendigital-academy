@@ -18,46 +18,36 @@
 <header class="head" data-head></header>
 <noscript><p style="padding:7rem 1.5rem 0">This page needs JavaScript to show its lists. Reach us any time at <a href="mailto:gendigital.academy@gmail.com">gendigital.academy@gmail.com</a>, or go <a href="index.html">home</a>.</p></noscript>
 <main id="main">
-<section class="page-head short" data-sky="night">
+<section class="page-head middle" data-sky="royal" data-shape="doors" data-light=".8">
     <h1>Reach <em>out</em></h1>
-    <p class="lead">For partnerships, class requests and press. The <a class="textlink" href="media-kit.html">media kit</a> has our numbers on one page.</p>
+    <p class="lead">Tell us who you want to reach, and we will plan the first class together.</p>
   </section>
   <section class="section wrap light" data-sky="pale">
     <div class="contact">
       <form id="form" novalidate>
+        <fieldset class="wide choices"><legend>What do you have in mind?</legend><div id="choices"></div></fieldset>
         <label>First name<input name="first" autocomplete="given-name" required></label>
         <label>Last name<input name="last" autocomplete="family-name" required></label>
         <label class="wide">Email<input name="email" type="email" autocomplete="email" required></label>
         <label class="wide">Organisation (optional)<input name="organisation" autocomplete="organization"></label>
-        <label class="wide">What is this about?
-          <select name="subject" required>
-            <option data-key="other">A partnership</option><option data-key="tools">AI credits, software or devices</option><option data-key="teach">Teaching a series together</option><option data-key="event">Sponsoring an event</option><option data-key="class">A class for our community</option><option data-key="press">Press</option><option>Something else</option>
-          </select></label>
         <label class="wide">Message<textarea name="message" required></textarea></label>
-        <div class="wide"><button class="button" type="submit">Send message</button></div>
+        <div class="wide actions"><button class="button" type="submit">Send message</button><button class="button soft" type="button" data-copy>Copy as text</button></div>
         <p class="status wide" role="status"></p>
       </form>
       <div>
         <aside class="brief" id="brief" aria-label="Your brief so far">
-          <svg viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="bf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cfe0ee"/><stop offset=".5" stop-color="#719cbc"/><stop offset="1" stop-color="#194766"/></linearGradient></defs><path fill="url(#bf)" d="M22 10Q22 2 30 2H78L104 28V88Q104 96 96 96H30Q22 96 22 88Z"/><path fill="#fff" fill-opacity=".75" d="M78 2 104 28H84Q78 28 78 22Z"/><rect x="2" y="48" width="74" height="36" rx="9" fill="#194766" stroke="#abbfd6"/><text x="39" y="73" fill="#fff" font-family="Poppins, sans-serif" font-weight="600" font-size="20" text-anchor="middle">TXT</text></svg>
+          <svg viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="bf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cfe0ee"/><stop offset=".5" stop-color="#719cbc"/><stop offset="1" stop-color="#194766"/></linearGradient></defs><path fill="url(#bf)" d="M22 10Q22 2 30 2H78L104 28V88Q104 96 96 96H30Q22 96 22 88Z"/><path fill="#fff" fill-opacity=".75" d="M78 2 104 28H84Q78 28 78 22Z"/><rect x="2" y="48" width="74" height="36" rx="9" fill="#194766"/><text x="39" y="73" fill="#fff" font-family="Poppins, sans-serif" font-weight="600" font-size="20" text-anchor="middle">TXT</text></svg>
           <div><h3>Partnership brief.txt</h3><p data-about></p></div>
-          <div class="brief-bar"><span data-say></span><b data-pc>0%</b><i></i></div>
-          <button class="button glass" type="button" data-copy>Copy the brief</button>
+          <b data-pc>0%</b>
+          <i aria-hidden="true"></i><span data-say></span>
         </aside>
         <div class="stack" id="stack"></div>
-        <div class="stack-buttons"><button class="button glass" type="button" data-turn="-1">Previous photo</button><button class="button glass" type="button" data-turn="1">Next photo</button></div>
+        <div class="stack-buttons"><button class="button soft" type="button" data-turn="-1">Previous photo</button><button class="button soft" type="button" data-turn="1">Next photo</button></div>
       </div>
     </div>
   </section>
-  <section class="section wrap" data-sky="deep">
-    <div class="ways">
-      <h2>How to <em>help</em></h2>
-      <ul class="chain" id="ways"></ul>
-    </div>
-  </section>
-  <section class="section wrap" data-sky="night"><h2>Find us <em>here</em></h2><div class="channels" id="channels"></div></section>
 </main>
-<footer class="foot" data-sky="night" data-foot></footer>
+<footer class="foot" data-sky="deep" data-light=".6" data-foot></footer>
 
 <script defer src="assets/js/vendor/gsap.min.js"></script>
 <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
