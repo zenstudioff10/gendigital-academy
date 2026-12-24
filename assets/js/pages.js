@@ -2,18 +2,20 @@
 (function () {
   const G = window.GEND, { $, $$, esc, facts } = G;
   const on = (s, f) => { const el = $(s); if (el) f(el); };
+  const count = (n) => /^[\d,]+\+?$/.test(n) ? +n.replace(/\D/g, "") : 0;
   const photo = (w) => {
-    if (w.img) return `<figure><img src="assets/img/work/${w.img}" alt="${esc(w.alt)}" loading="lazy"></figure>`;
+    const top = w.facts.find(([n, l]) => count(n) && l); /* the result, printed on the photo */
+    if (w.img) return `<figure><img src="assets/img/work/${w.img}" alt="${esc(w.alt)}" loading="lazy">${top ? `<figcaption><b>${esc(top[0])}</b> ${esc(top[1])}</figcaption>` : ""}</figure>`;
     const [n, l] = w.facts[0] || [w.year, ""]; /* no photo: the number is the picture */
     return `<div class="no-photo" aria-hidden="true"><b class="tone" style="--n:${String(n).length}">${esc(n)}</b><span>${esc(l)}</span></div>`;
   };
   const row = (w) => `<a class="rise" href="project.html?id=${w.id}"><strong>${esc(w.title)}</strong><span>${esc(w.short)}</span><time>${w.year}</time></a>`;
   const card = (w, i) => `<a class="card rise" style="--i:${i % 3}" href="project.html?id=${w.id}">${photo(w)}<h3>${esc(w.title)}</h3><p>${esc(w.short)}</p><p class="quiet">${esc(w.partner)}, ${w.year}</p></a>`;
 
-  /* ---- Our Work ---- */
+  /* ---- Work ---- */
   on("#cards", (box) => {
     const bar = $("#filters"), types = Object.entries(G.workTypes);
-    bar.innerHTML = [["all", "Everything"], ...types].map(([k, l]) => `<button type="button" class="glass" data-type="${k}">${esc(l)}</button>`).join("");
+    bar.innerHTML = [["all", "Everything"], ...types].map(([k, l]) => `<button type="button" class="glass" data-type="${k}">${esc(l)} <small>${G.work.filter((w) => k === "all" || w.type === k).length}</small></button>`).join("");
     const show = (type) => {
       if (!G.workTypes[type]) type = "all";
       const list = G.work.filter((w) => type === "all" || w.type === type);
@@ -49,9 +51,16 @@
   /* ---- What We Teach ---- */
   on("#videos", (box) => {
     $("#topics").innerHTML = G.topics.map((t) => `<article class="topic rise"><div class="vinyl"><img src="${t.img}" alt="" loading="lazy"></div><div><h2 class="topic-title">${esc(t.title)}</h2><p class="lead">${esc(t.text)}</p><small>${esc(t.seen)}</small></div></article>`).join("");
-    $("#solutions").innerHTML = G.studentProjects.map((t) => `<li class="rise">${esc(t)}</li>`).join("");
-    box.innerHTML = G.videoSets.map((s) => `<h3>${esc(s.title)}</h3><div class="video-row">${s.videos.map((v) => `<a class="video" data-id="${v.id}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" width="320" height="180" alt="" loading="lazy"><span>${esc(v.title)}</span></a>`).join("")}</div>`).join("");
-    $("#articles").innerHTML = G.articles.map((a) => `<a class="rise" style="grid-template-columns:1fr auto" href="${a.url}" target="_blank" rel="noopener"><strong>${esc(a.title)}</strong><span>${esc(a.date)}</span></a>`).join("");
+    /* One row at a time: a button per video set, then the articles. */
+    const bar = $("#sets"), sets = G.videoSets.map((v) => v.title).concat("Articles");
+    const show = (i) => {
+      $$("button", bar).forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+      box.innerHTML = G.videoSets[i]
+        ? `<div class="video-row">${G.videoSets[i].videos.map((v) => `<a class="video" data-id="${v.id}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" width="320" height="180" alt=""><span>${esc(v.title)}</span></a>`).join("")}</div>`
+        : `<div class="rows" style="margin-top:0">${G.articles.map((a) => `<a style="grid-template-columns:1fr auto" href="${a.url}" target="_blank" rel="noopener"><strong>${esc(a.title)}</strong><span>${esc(a.date)}</span></a>`).join("")}</div>`;
+    };
+    bar.innerHTML = sets.map((t) => `<button type="button" class="glass">${esc(t)}</button>`).join("");
+    $$("button", bar).forEach((b, i) => b.onclick = () => show(i)); show(0);
     const box2 = $("#player");
     box.onclick = (e) => {
       const a = e.target.closest(".video");
@@ -65,9 +74,17 @@
     box2.addEventListener("click", (e) => { if (e.target === box2) box2.close(); });
   });
 
-  /* ---- Growth ---- */
-  on("#years", (box) => {
-    box.innerHTML = `<i aria-hidden="true"></i>` + G.timeline.map((t) => `<li class="rise"><strong>${esc(t.year)}</strong><p>${esc(t.text)}</p></li>`).join("");
+  /* ---- Impact ---- */
+  on("#year", (box) => {
+    const y = G.year, most = Math.max(...y.cities.map((c) => c[1]));
+    box.innerHTML = `<div class="year-total"><b class="fade">${y.total.toLocaleString("en")}</b><p>people taught in <strong>${y.sessions} sessions</strong> during ${esc(y.title)}</p></div>
+      <ul class="shares">${y.cities.map(([city, n]) => `<li class="share"><h3>${esc(city)}</h3><b>${n.toLocaleString("en")}</b><div style="--w:${(n / most * 100).toFixed(1)}%"><i></i></div></li>`).join("")}</ul>`;
+    /* The largest group of people in each project's facts. */
+    const people = /student|children|participant|learner|sign-up|people/i;
+    $("#ledger").innerHTML = G.work.map((w) => [w, w.facts.filter(([n, l]) => count(n) && people.test(l)).sort((a, b) => count(b[0]) - count(a[0]))[0]])
+      .filter(([, f]) => f).sort((a, b) => count(b[1][0]) - count(a[1][0]))
+      .map(([w, [n, l]]) => `<a class="rise" href="project.html?id=${w.id}"><b>${esc(n)}</b><div><strong>${esc(w.title)}</strong><span>${esc(l)}. ${esc(w.partner)}</span></div><time>${w.year}</time></a>`).join("");
+    $("#solutions").innerHTML = G.studentProjects.map((t) => `<li class="rise">${esc(t)}</li>`).join("");
     $("#chapters").innerHTML = G.chapters.map((c) => `<article class="chapter glass rise"><div><h3>${esc(c.city)}</h3><p class="quiet">${esc(c.role)}</p><p>${esc(c.text)}</p>${c.img ? facts(c.facts) : ""}${c.url ? `<p><a class="textlink" href="${c.url}" target="_blank" rel="noopener">${esc(c.city)} on Instagram</a></p>` : ""}</div>${c.img ? `<figure class="duo"><img src="${c.img}" alt="${esc(c.alt)}" loading="lazy"></figure>` : `<div class="numbers"><dl class="facts" style="margin:0;gap:2rem 3.5rem">${c.facts.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl></div>`}</article>`).join("");
   });
 
@@ -86,7 +103,7 @@
     const block = (title, html, cls) => `<section class="${cls || ""}"><h2>${title}</h2>${html}</section>`;
     const lead = (c) => c.people.filter((p) => /^(Vice )?President$/.test(p.role)).map((p) => `${esc(p.name)} (${esc(p.role)})`).join(", ");
     box.innerHTML = `<header><img src="assets/img/logo.webp" width="460" height="176" alt="GenDigital Academy"><p>${esc(k.legal)}<br>Updated ${esc(k.updated)}</p></header>
-      <ul class="kit-numbers">${s.stats.map((n) => `<li><b class="fade">${n.value.toLocaleString("en")}${esc(n.suffix)}</b><span>${esc(n.label)}</span></li>`).join("")}</ul>`
+      <ul class="kit-numbers">${s.stats.map((n) => `<li><b class="fade" data-live="${n.key}">${G.now[n.key]}</b><span>${esc(n.label)}</span></li>`).join("")}</ul>`
       + block("About", `<p id="kit-about">${esc(k.about)}</p><button class="button glass" type="button" id="kit-copy">Copy this paragraph</button>`, "wide")
       + block("Recognition", dl(k.proof.map(([a, b]) => [a, esc(b)])))
       + block("Results with partners", dl(G.results.map((r) => [r.partner, esc(r.text), r.number])))
@@ -97,7 +114,7 @@
       + block("In the press", dl(G.press.map((p) => [p.outlet, `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.text)}</a> ${esc(p.date)}`])))
       + block("People", dl([[G.team.founder.name, esc(G.team.founder.role)], ...G.team.chapters.map((c) => [c.city, lead(c)])]) + `<p class="kit-goal"><strong>Contact.</strong> <a href="mailto:${s.email}">${s.email}</a></p>`);
     $("#kit-save").onclick = () => print();
-    $("#kit-copy").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(k.about); b.textContent = "Copied"; } catch { b.textContent = "Copy did not work"; } setTimeout(() => b.textContent = "Copy this paragraph", 1800); };
+    $("#kit-copy").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText($("#kit-about").textContent); b.textContent = "Copied"; } catch { b.textContent = "Copy did not work"; } setTimeout(() => b.textContent = "Copy this paragraph", 1800); };
   });
 
   /* ---- Contact ---- */

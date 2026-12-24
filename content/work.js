@@ -47,7 +47,7 @@ GEND.work = [
       "In September 2023 Flavia Gabriella and Jove Pendapotan presented GenDigital's work at the ASEAN Youth Symposium in Jakarta, where we signed a Memorandum of Understanding.",
       "It led to our first work outside Indonesia, in Cambodia and Malaysia. With Global Shapers and Circular Digital Lab Cambodia we introduced the programme to mentors in Phnom Penh, covering personal information, safe passwords and Canva, with over 40 mentors and more than 250 students aged 12 to 17."
     ],
-    facts: [["40+", "mentors in Cambodia"], ["250+", "students in Cambodia"]],
+    facts: [["250+", "students in Cambodia"], ["40+", "mentors in Cambodia"]],
     links: [["Fortune Indonesia coverage", "https://www.fortuneidn.com/news/felicia/asean-youth-led-collaboration-initiative-diluncurkan-pada-ktt-asean?page=all"]]
   },
   {

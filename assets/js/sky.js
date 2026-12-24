@@ -12,35 +12,44 @@
   if (!gl) return fail();
 
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-  /* shadow, middle, light, strength of the light sweeps, then the pool of light: x, y, strength */
+  /* Four colours per sky, darkest to brightest, taken from the brand presentation.
+     Then: 1 = open gradient (hero), 0 = one crescent of light at the edge of the screen;
+     how strong the light is; how much colour the dark part keeps. */
   const skies = {
-    dawn:  ["#0b1620", "#1a527a", "#8fbbdc", .85, .5, 1.04, 1],
-    night: ["#070d13", "#10293d", "#7fb0d4", .92, 1.08, .16, .5],
-    deep:  ["#0d2a41", "#1a5682", "#86b6d9", .72, -.08, .1, .42],
-    pale:  ["#9fb8d3", "#d3e0ec", "#ffffff", 1,   .9, .9, .55]
+    dawn:  ["#1a2338", "#1d5b95", "#3f8bc8", "#94c5ea", 1, 1,   0],
+    night: ["#080d18", "#14416d", "#5798ca", "#dce8f7", 0, .84, .08],
+    deep:  ["#0d1a30", "#1b558f", "#4f98d2", "#c4def5", 0, .6, .32],
+    pale:  ["#f6f9fd", "#e2edf9", "#abd0f0", "#6aaee2", 0, .72, .16]
   };
   for (const k in skies) skies[k] = skies[k].map((v) => typeof v === "string" ? hex(v) : v);
 
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision highp float;
   uniform vec2 R,M,O; uniform float T,Y,Edge,Star,Rot;
-  uniform vec3 a0,a1,a2,b0,b1,b2,ag,bg; uniform float ak,bk;
-  float pool(vec2 uv,vec3 g,float w){vec2 d=(uv-g.xy-vec2(.05*sin(T*.11),.08*sin(Y*1.7+T*.07)))*vec2(R.x/R.y*.8,1.);return g.z*exp(-dot(d,d)*(3.4+w*2.2));}
+  uniform vec3 a0,a1,a2,a3,b0,b1,b2,b3,ag,bg;
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
     return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-  float fbm(vec2 p){return n(p)*.6+n(p*2.03+7.1)*.28+n(p*4.1+3.7)*.12;}
+  float fbm(vec2 p){return n(p)*.62+n(p*2.03+7.1)*.28+n(p*4.1+3.7)*.1;}
+  /* a curved ridge of light resting on the edge of the screen in direction th */
+  float ridge(vec2 p,float th,float w,float reach,float bend){
+    vec2 d=vec2(cos(th),sin(th)); float asp=R.x/R.y, s=clamp(asp*.62,.42,1.);
+    float side=dot(p,vec2(-d.y,d.x));
+    float k=(dot(p,d)-.53*(abs(d.x)*asp+abs(d.y))+bend*side*side+(w-.5)*.42)/s;
+    return k>0.?exp(-k*k*5.):exp(-k*k/(reach*reach));
+  }
+  float field(vec3 g,vec2 uv,vec2 p,float w){
+    if(g.x>.5) return clamp(uv.x*.42+uv.y*.7-.1+(w-.5)*.5,0.,1.)*smoothstep(-.02,.46,uv.y+(w-.5)*.16);
+    float a=.1+.95*sin(Y*.75+.5+T*.03);
+    float v=ridge(p,a,w,.36,.34)+.34*ridge(p,a+2.7,1.-w,.3,.2);
+    return clamp(v*g.y*(R.x<R.y?.74:1.)+g.z*smoothstep(.25,.8,w),0.,1.);
+  }
+  vec3 ramp(vec3 c0,vec3 c1,vec3 c2,vec3 c3,float v){
+    return v<.34?mix(c0,c1,smoothstep(0.,.34,v)):v<.68?mix(c1,c2,smoothstep(.34,.68,v)):mix(c2,c3,smoothstep(.68,1.,v));
+  }
   void main(){
-    vec2 uv=gl_FragCoord.xy/R, p=(gl_FragCoord.xy-.5*R)/R.y+M*.035;
-    float w=fbm(p*.9+vec2(T*.025,-Y*.22));
-    float ca=cos(-.42),sa=sin(-.42); vec2 r=vec2(ca*p.x-sa*p.y,sa*p.x+ca*p.y);
-    float light=0.;
-    for(int i=0;i<3;i++){float k=float(i);
-      float c=sin(r.x*(1.05+k*.3)+k*2.4+T*.05+Y*.55)*.3+(k-1.)*.62+(w-.5)*.55;
-      float d=r.y-c;
-      light+=smoothstep(-.012-.05*k,.02+.03*k,d)*exp(-max(d,0.)*(2.7+k*1.1))*(.62-.13*k)*(.45+.55*n(vec2(r.x*.8+k*4.,Y*.4+T*.03)));
-    }
-    float body=smoothstep(.22,.8,w+.22*uv.y);
+    vec2 uv=gl_FragCoord.xy/R, p=(gl_FragCoord.xy-.5*R)/R.y+M*.04;
+    float w=fbm(p*.85+vec2(T*.022,-Y*.2));
     vec2 q=p-O; float star=0.;
     if(Star>.001){for(int i=0;i<3;i++){
       float an=Rot+float(i)*1.04719755; vec2 dir=vec2(cos(an),sin(an));
@@ -49,16 +58,14 @@
       float wd=.011+max(al,0.)*((i==0)?.075:.0);
       star+=exp(-pe*pe/(wd*wd))*exp(-abs(al)/len)*((i==0&&al>0.)?.85:.9);}
       star+=.10*exp(-dot(q,q)*7.);}
-    float e=smoothstep(Edge-.16,Edge+.16,uv.y+(w-.5)*.12);
-    vec3 A=mix(mix(a0,a1,body),a2,clamp(light*ak,0.,1.));
-    vec3 B=mix(mix(b0,b1,body),b2,clamp(light*bk,0.,1.));
-    vec3 hot=vec3(.90,.95,1.);
-    float pa=pool(uv,ag,w), pb=pool(uv,bg,w);
-    A=mix(mix(A,a2,clamp(pa*1.25,0.,1.)),hot,smoothstep(.45,1.,pa));
-    B=mix(mix(B,b2,clamp(pb*1.25,0.,1.)),hot,smoothstep(.45,1.,pb));
+    float e=smoothstep(Edge-.21,Edge+.21,uv.y+(w-.5)*.3);
+    vec3 A=ramp(a0,a1,a2,a3,field(ag,uv,p,w));
+    vec3 B=ramp(b0,b1,b2,b3,field(bg,uv,p,w));
     vec3 c=mix(B,A,e);
-    c=mix(c,vec3(.86,.93,.99),clamp(star*Star,0.,1.));
-    gl_FragColor=vec4(c,1.);
+    /* dark meets light through blue, never through grey */
+    c=mix(c,vec3(.19,.51,.80),pow(4.*e*(1.-e),1.4)*min(.86,abs(dot(A-B,vec3(.36)))));
+    c=mix(c,vec3(.88,.94,1.),clamp(star*Star,0.,1.));
+    gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.);
   }`;
   const make = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
@@ -68,7 +75,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
-  const u = {}; ["R", "M", "O", "T", "Y", "Edge", "Star", "Rot", "a0", "a1", "a2", "b0", "b1", "b2", "ak", "bk", "ag", "bg"].forEach((k) => u[k] = gl.getUniformLocation(prog, k));
+  const u = {}; ["R", "M", "O", "T", "Y", "Edge", "Star", "Rot", "a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "ag", "bg"].forEach((k) => u[k] = gl.getUniformLocation(prog, k));
 
   let secs = [], W = 1, H = 1, dirty = true;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -86,7 +93,7 @@
     dirty = true;
     if (cv.isConnected) draw(performance.now() / 1000);
   }
-  const put = (p, s) => { for (let i = 0; i < 3; i++) gl.uniform3fv(u[p + i], s[i]); gl.uniform1f(u[p + "k"], s[3]); gl.uniform3f(u[p + "g"], s[4], s[5], s[6]); };
+  const put = (p, s) => { for (let i = 0; i < 4; i++) gl.uniform3fv(u[p + i], s[i]); gl.uniform3f(u[p + "g"], s[4], s[5], s[6]); };
   function draw(t) {
     if (!secs.length) return;
     const y = scrollY; let i = 0;

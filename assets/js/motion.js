@@ -27,7 +27,7 @@
   document.fonts.ready.then(() => {
     /* Headings: capitals rise from behind an edge, the italic word slides out from behind them. */
     $$("main h1, main h2").forEach((h) => {
-      if (h.closest(".hero, .kit")) return;
+      if (h.closest(".hero, .kit, .bangs")) return;
       const top = !!h.closest(".page-head"), soft = [], hard = [];
       const split = new SplitText(h, { type: "words", mask: "words", wordsClass: "w" });
       split.words.forEach((w) => (w.closest("em") ? soft : hard).push(w));
@@ -116,67 +116,9 @@
   }
 
   function home() {
-    const S = G.star || {}, mm = gsap.matchMedia();
-    const slots = $$(".slot"), phone = () => innerWidth < 861;
+    const mm = gsap.matchMedia();
 
-    /* 1. Opening: the folder comes up, the numbers push out of the top, the headline is written on it.
-          Nobody has to wait for it: the page can be scrolled at any point. */
-    const lit = { on: 0, open: 0 };
-    const shine = () => { const o = lit.open; S.x = 0; S.y = phone() ? .2 : .12; S.rot = 1.9 - o * 1.5; S.power = lit.on * (.25 + .75 * Math.min(1, o * 3.2)) * Math.max(0, Math.min(1, (1 - o) * 2.2)); };
-    root.classList.remove("wait");
-    const capitals = $$(".hero .line > span"), italics = $$(".hero em");
-    gsap.timeline({ defaults: { ease: "expo.out" } })
-      .from(".folder-face", { yPercent: 34, rotationX: -24, transformOrigin: "50% 100%", duration: 1.5 }, 0)
-      .from(".folder-back", { yPercent: 42, duration: 1.35 }, 0)
-      .from(".slot:nth-child(2) .stat", { yPercent: 95, duration: 1.3, ease: "back.out(1.25)" }, .3)
-      .from(".slot:nth-child(1) .stat", { yPercent: 95, rotation: 9, duration: 1.35, ease: "back.out(1.25)" }, .38)
-      .from(".slot:nth-child(3) .stat", { yPercent: 95, rotation: -11, duration: 1.4, ease: "back.out(1.25)" }, .5)
-      .from(capitals, { yPercent: 112, duration: 1.15, stagger: { each: .11, ease: "power1.out" } }, .1)
-      .from(italics, { xPercent: -46, opacity: 0, skewX: 16, duration: 1.3, stagger: { each: .11, ease: "power1.out" } }, .32)
-      .from(".hero .lead, .hero .actions", { y: 22, opacity: 0, duration: .9 }, .55)
-      .to(lit, { on: 1, duration: 1.8, onUpdate: shine }, .2);
-
-    /* 2. The scroll opens it: the flap falls towards you, the numbers fly out and count up. */
-    const parts = slots.map((el) => { const b = $("b", el); return { el, b, bar: $("i", el), img: $(".duo img", el), n: +b.dataset.count, tail: b.textContent.replace(/[\d,]/g, ""), o: { v: 0 } }; });
-    const count = (tl, p, at, len) => tl
-      .fromTo(p.bar, { scaleX: 0 }, { scaleX: 1, duration: len, ease: "none" }, at)
-      .fromTo(p.o, { v: 0 }, { v: p.n, duration: len, ease: "power1.out", onUpdate: () => p.b.textContent = Math.round(p.o.v).toLocaleString("en") + p.tail }, at)
-      .fromTo(p.img, { scale: 1.32 }, { scale: 1, duration: len + .5, ease: "none" }, at - .5);
-    /* where each number waits inside the closed folder */
-    const inside = (el, dx, top) => ({ x: () => innerWidth * (.5 + dx) - (el.offsetLeft + el.offsetWidth / 2), y: () => innerHeight * top - el.offsetTop - $(".stats-row").offsetTop });
-    const open = (hold) => {
-      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(".hero", { invalidateOnRefresh: true, onUpdate: (s) => { lit.open = s.progress; shine(); } }) });
-      return tl.to(".folder-front", { rotationX: -84, duration: 1.05, ease: "power1.in" }, 0)
-        .to(".folder-front", { autoAlpha: 0, duration: .12 }, .95)
-        .fromTo(".folder-back", { y: 0, scale: 1 }, { y: "95vh", scale: 1.12, duration: 1, ease: "power2.in" }, .45);
-    };
-    mm.add("(min-width: 861px)", () => {
-      const tl = open(), at = [.3, .16, .42], dx = [-.215, 0, .215], lift = [.128, .108, .134], turn = [-7, 1.5, 8], rest = [-1.6, .5, 1.8];
-      parts.forEach((p, i) => {
-        const from = inside(p.el, dx[i], lift[i]);
-        tl.fromTo(p.el, { x: from.x, scale: .8, rotation: turn[i] }, { x: 0, scale: 1, rotation: rest[i], duration: 1.15, ease: "power2.out", immediateRender: true }, at[i])
-          .fromTo(p.el, { y: from.y }, { y: 0, duration: 1.15, ease: "power2.inOut", immediateRender: true }, at[i]);
-        count(tl, p, .62, [1.05, 1.35, 1.7][i]);
-      });
-      tl.to({}, { duration: .4 });
-    });
-    mm.add("(max-width: 860px)", () => {
-      const tl = open(), dx = [-.19, 0, .19], lift = [.14, .115, .145], turn = [-10, 2, 11];
-      parts.forEach((p, i) => {
-        const from = inside(p.el, dx[i], lift[i]), at = .3 + i * 1.15;
-        gsap.set(p.el, { zIndex: i });
-        tl.fromTo(p.el, { x: from.x, y: from.y, scale: .52, rotation: turn[i] }, { x: 0, y: (i - 1) * 26, scale: 1, rotation: [-3, 2, -1][i], duration: .9, ease: "power2.inOut", immediateRender: true }, at);
-        count(tl, p, at + .2, 1);
-        /* the ones still waiting sink with the folder and come back from below */
-        if (i) tl.fromTo(p.el, { y: from.y }, { y: () => innerHeight * 1.05, duration: .55, ease: "power2.in", immediateRender: false }, .35)
-          .fromTo(p.el, { x: 0, y: () => innerHeight * 1.05, rotation: turn[i] * 1.6, scale: .9 }, { y: (i - 1) * 26, rotation: [-3, 2, -1][i], scale: 1, duration: .9, ease: "power2.out", immediateRender: false }, at);
-      });
-      tl.to({}, { duration: .4 });
-    });
-    if (fine) {
-      const row = $(".stats-row"), rx = gsap.quickTo(row, "x", { duration: 1.1, ease: "power3" }), bx = gsap.quickTo(".folder-face", "x", { duration: 1.4, ease: "power3" });
-      $(".hero").addEventListener("pointermove", (e) => { const k = e.clientX / innerWidth - .5; rx(k * 30); bx(k * -8); });
-    }
+    opening(); bangs(); road(mm);
 
     /* 3. Who we are: words light up, one line ties the section together */
     const words = new SplitText(".about-text", { type: "words" }).words;
@@ -188,21 +130,6 @@
       tl.fromTo(d, { x: () => side * innerWidth * .55 }, { x: 0, duration: 1, ease: "power1.out" }, 0)
         .fromTo(d, { rotation: side * 200 }, { rotation: 0, duration: 1, ease: "power1.out" }, 0)
         .fromTo(card, { clipPath: i ? "inset(-30% 0% -30% 100% round 28px)" : "inset(-30% 100% -30% 0% round 28px)", x: side * 70 }, { clipPath: i ? "inset(-30% -5% -30% -5% round 28px)" : "inset(-30% -5% -30% -5% round 28px)", x: 0, duration: .6, ease: "power2.out" }, .5);
-    });
-
-    /* 4. Deck: plates land on each other, slightly off square */
-    mm.add("(min-width: 861px)", () => {
-      const plates = $$(".plate"), tilt = [-1.4, 1.6, -.8, .6];
-      const tl = gsap.timeline({ scrollTrigger: scrub(".deck-track") });
-      gsap.set(plates[0], { rotation: tilt[0] });
-      plates.slice(1).forEach((p, i) => {
-        const at = .55 + i * 1.55;
-        tl.fromTo(p, { yPercent: 128, rotation: i % 2 ? -15 : 15, rotationX: -48, transformPerspective: 1400, transformOrigin: "50% 100%" }, { yPercent: 0, rotation: tilt[(i + 1) % 4], rotationX: 0, duration: 1, ease: "power2.out" }, at)
-          .fromTo($("img", p), { scale: 1.42, yPercent: -9 }, { scale: 1, yPercent: 0, duration: 1.3, ease: "power1.out" }, at);
-        /* the pile gives a little under the new one */
-        plates.slice(0, i + 1).forEach((q, j) => tl.to(q, { scale: 1 - (i + 1 - j) * .045, yPercent: -(i + 1 - j) * 3.4, rotation: tilt[j] * (1 + (i + 1 - j) * .7), duration: .55, ease: "power2.out" }, at + .45));
-      });
-      tl.to({}, { duration: .7 });
     });
 
     /* 5. Bubbles pop from their tails */
@@ -218,6 +145,98 @@
     mm.add("(max-width: 860px)", () => { $$(".step").forEach((el) => gsap.fromTo(el, { y: 90, scale: .94 }, { y: 0, scale: 1, ease: "power1.out", scrollTrigger: { trigger: el, start: "top 100%", end: "top 72%", scrub: true } })); });
 
     map(); discs(mm); peek();
+  }
+
+  /* 1. Opening. The headline is written, then the three folders land on the page one after another,
+        each with its number already counting. The scroll fills their bars and hands over to the proofs. */
+  function opening() {
+    const S = G.star || {}, phone = innerWidth < 861, stats = $$(".stat"), lit = { v: 0 };
+    root.classList.remove("wait");
+    const shine = () => { S.x = 0; S.y = phone ? .02 : -.06; S.rot = 0; S.power = lit.v; };
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } })
+      .from(".hero .line > span", { yPercent: 112, duration: 1.05, stagger: .09 }, 0)
+      .from(".hero em", { xPercent: -46, opacity: 0, skewX: 16, duration: 1.15, stagger: .09 }, .18)
+      .from(".glass-folder", { opacity: 0, scale: .6, rotation: -24, duration: 1.4 }, .3)
+      .from(".hero .lead, .hero .actions", { y: 20, opacity: 0, duration: .8, stagger: .07 }, .45);
+    stats.forEach((el, i) => {
+      const at = .7 + i * .24, b = $("b", el), key = b.dataset.live, end = G.now[key], n = +end.replace(/\D/g, ""), tail = end.replace(/[\d,]/g, ""), o = { v: 0 };
+      b.dataset.busy = "1";
+      tl.from(el, { opacity: 0, duration: .12, ease: "none" }, at)
+        .from(el, { scale: 1.9, yPercent: -34, rotation: [-13, 5, 14][i], duration: .42, ease: "power3.in" }, at)
+        .fromTo(lit, { v: 0 }, { v: .62, duration: .06, ease: "none", onUpdate: shine }, at + .4)
+        .to(lit, { v: 0, duration: .5, ease: "power2.out", onUpdate: shine }, at + .46)
+        .fromTo(".hero-text", { y: 0 }, { y: 7, duration: .05, ease: "none" }, at + .41)
+        .to(".hero-text", { y: 0, duration: .5, ease: "elastic.out(1, .4)" }, at + .46)
+        .fromTo(o, { v: 0 }, { v: n, duration: 1.1, ease: "power2.out", onUpdate: () => b.textContent = Math.round(o.v).toLocaleString("en") + tail,
+          onComplete: () => { delete b.dataset.busy; b.textContent = G.now[key]; } }, at + .3);
+      if (i) tl.to(stats.slice(0, i), { rotation: (k) => (k % 2 ? -1 : 1) * 1.1, duration: .06, ease: "none" }, at + .41).to(stats.slice(0, i), { rotation: 0, duration: .5, ease: "elastic.out(1, .4)" }, at + .47);
+    });
+    if (scrollY > 40) tl.progress(1);
+    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(".hero") })
+      .fromTo(".bar i", { scaleX: .06 }, { scaleX: 1, duration: .72, stagger: .07 }, 0)
+      .to(".hero-text > :not(svg)", { opacity: 0, duration: .34, stagger: .05 }, .06)
+      .to("h1 .line:nth-child(odd)", { xPercent: -7, duration: .5 }, .06).to("h1 .line:nth-child(even)", { xPercent: 7, duration: .5 }, .06)
+      .to(".glass-folder", { yPercent: -150, rotation: 16, opacity: 0, duration: .6 }, .05)
+      .to(".stats-row", { y: () => -(innerHeight * (phone ? .22 : .2)), scale: phone ? 1.04 : 1.16, duration: .85, ease: "power1.inOut" }, .1)
+      .to({}, { duration: .08 });
+    if (fine) {
+      const f = $(".glass-folder"), x = gsap.quickTo(f, "x", { duration: 1.2, ease: "power3" }), row = gsap.quickTo(".stats-row", "x", { duration: 1.2, ease: "power3" });
+      $(".hero").addEventListener("pointermove", (e) => { const k = e.clientX / innerWidth - .5; x(k * -46); row(k * 16); });
+    }
+  }
+
+  /* 2. Three proofs. Scrolling chooses which one is on; each arrives as one hit:
+        a beam of light crosses the screen, opens into the photo, and the number lands on it. */
+  function bangs() {
+    const S = G.star || {}, all = $$(".bang"), bars = $$(".bang-bars u"), beam = $(".bang-beam"), N = all.length, lit = { v: 0 }; let on = -1;
+    const shine = () => { S.x = 0; S.y = .1; S.rot = 0; S.power = lit.v; };
+    gsap.set(all, { autoAlpha: 0 });
+    const dark = () => { gsap.killTweensOf(lit); if (lit.v) { lit.v = 0; shine(); } };
+    const show = (i) => {
+      if (i === on) return; dark(); const old = all[on], back = i < on; on = i;
+      all.forEach((el) => { gsap.killTweensOf([el, ...el.querySelectorAll("*")]); if (el !== old && el !== all[i]) gsap.set(el, { autoAlpha: 0 }); });
+      if (old) gsap.to(old, { autoAlpha: 0, scale: back ? .9 : 1.12, duration: .22, ease: "power2.in" });
+      if (i < 0) return;
+      const el = all[i], q = (s) => $(s, el), t = old ? .12 : 0;
+      gsap.set(el, { autoAlpha: 1, scale: 1 });
+      gsap.fromTo(beam, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: .2, ease: "power2.in", delay: t, overwrite: true });
+      gsap.to(beam, { opacity: 0, duration: .5, delay: t + .24, ease: "power2.out" });
+      gsap.fromTo(q("figure"), { clipPath: "inset(49.7% 0% 49.7% 0% round 30px)" }, { clipPath: "inset(0% 0% 0% 0% round 30px)", duration: .62, delay: t + .18, ease: "expo.out" });
+      gsap.fromTo(q("img"), { scale: 1.38 }, { scale: 1, duration: 1.5, delay: t + .18, ease: "expo.out" });
+      gsap.fromTo(q("b"), { scale: 2.3, opacity: 0 }, { scale: 1, opacity: 1, duration: .34, delay: t + .2, ease: "power4.in" });
+      gsap.fromTo(el, { y: 0 }, { keyframes: { y: [0, 10, -4, 0] }, duration: .34, delay: t + .53, ease: "power1.out" });
+      gsap.to(lit, { v: .8, duration: .07, delay: t + .47, ease: "none", onUpdate: shine });
+      gsap.to(lit, { v: 0, duration: .6, delay: t + .55, ease: "power2.out", onUpdate: shine });
+      gsap.fromTo([q("h2 span"), q("p"), q(".button")], { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .7, delay: t + .58, stagger: .07, ease: "expo.out" });
+    };
+    ScrollTrigger.create({ trigger: ".bangs", start: "top 45%", end: "bottom bottom",
+      onUpdate: (s) => { const box = $(".bangs"), len = box.offsetHeight - innerHeight, p = Math.max(0, Math.min(1, (scrollY - (box.getBoundingClientRect().top + scrollY)) / len));
+        show(Math.min(N - 1, Math.floor(p * N))); bars.forEach((u, i) => u.style.transform = `scaleX(${Math.max(0, Math.min(1, p * N - i))})`); },
+      onLeave: dark, onLeaveBack: () => show(-1) });
+  }
+
+  /* 3. The road here. One beam runs through the years; each year fills with light as it passes. */
+  function road(mm) {
+    const line = $("#road"), stops = $$(".stop", line), fill = $(".road-beam i", line);
+    mm.add("(min-width: 861px)", () => {
+      let W, at;
+      const size = () => { line.style.transform = "none"; W = line.scrollWidth; at = stops.map((el) => [el.offsetLeft, $("strong", el).offsetWidth]); };
+      size();
+      const go = (p) => {
+        const run = W * p, head = innerWidth * (.56 + .2 * p); /* where the tip of the beam rests on screen */
+        const x = Math.max(innerWidth - W, Math.min(0, head - run));
+        line.style.transform = `translate3d(${x}px,0,0)`; fill.style.transform = `scaleX(${p})`;
+        stops.forEach((el, i) => { const k = Math.max(0, Math.min(1, (run - at[i][0]) / at[i][1])); el.style.setProperty("--k", k); el.classList.toggle("on", k > .25); });
+      };
+      $(".road").style.height = `calc(100svh + ${Math.round(W * .82)}px)`;
+      const st = ScrollTrigger.create(scrub(".road", { onRefresh: (s) => { size(); go(s.progress); }, onUpdate: (s) => go(s.progress) }));
+      go(0);
+      return () => { st.kill(); $(".road").style.height = ""; line.style.transform = ""; };
+    });
+    mm.add("(max-width: 860px)", () => {
+      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: line, start: "top 65%", end: "bottom 65%", scrub: true } });
+      stops.forEach((el) => gsap.fromTo(el, { "--k": 0 }, { "--k": 1, ease: "none", scrollTrigger: { trigger: el, start: "top 70%", end: "top 45%", scrub: true, onToggle: (s) => el.classList.toggle("on", s.isActive || s.progress > 0) } }));
+    });
   }
 
   function map() {
@@ -282,12 +301,12 @@
   }
 
   function growth() {
-    const num = $(".counter"), a = $("span", num), b = $("b", num), o = { v: 15 };
-    const show = () => { const s = Math.round(o.v).toLocaleString("en"); a.textContent = s; b.textContent = s; };
+    const num = $(".counter"), a = $("span", num), b = $("b", num), o = { p: 0 }, goal = () => +G.now.learners.replace(/\D/g, ""); a.dataset.busy = b.dataset.busy = "1";
+    const show = () => { const s = Math.round(15 + (goal() - 15) * o.p).toLocaleString("en"); a.textContent = s; b.textContent = s; };
     gsap.timeline({ scrollTrigger: scrub(".grow-track") })
-      .fromTo(o, { v: 15 }, { v: 8300, duration: 1, ease: "power2.in", onUpdate: show }, 0)
+      .fromTo(o, { p: 0 }, { p: 1, duration: 1, ease: "power2.in", onUpdate: show }, 0)
       .fromTo(b, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "none" }, 0)
       .to({}, { duration: .2 });
-    gsap.fromTo(".years i", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".years", start: "top 60%", end: "bottom 60%", scrub: true } });
+    gsap.fromTo(".share i", { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: ".shares", start: "top 88%", end: "top 40%", scrub: true } });
   }
 })();

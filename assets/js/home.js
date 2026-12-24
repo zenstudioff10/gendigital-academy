@@ -4,7 +4,16 @@
   $("#stats").setAttribute("aria-label", "Our reach");
   $("#stats").innerHTML = G.site.stats.map((s) =>
     `<div class="slot"><div class="stat"><div class="stat-paper"></div><div class="stat-front"><div class="duo${s.blue ? " done" : ""}"><img src="${s.img}" alt="${esc(s.alt)}"></div>
-     <b class="fade" data-count="${s.value}">${s.value.toLocaleString("en")}${esc(s.suffix)}</b><span class="fade">${esc(s.label)}</span><div class="bar"><i></i></div></div></div></div>`).join("");
+     <b class="fade" data-live="${s.key}">${G.now[s.key]}</b><span class="fade">${esc(s.label)}</span><div class="bar"><i></i></div></div></div></div>`).join("")
+    + `<p class="live" data-live-on hidden>Live numbers</p>`;
+
+  $("#bangs").innerHTML = G.site.bangs.map((b) =>
+    `<article class="bang"><figure class="duo${b.blue ? " done" : ""}"><span class="crop"${b.zoom ? ` style="scale:${b.zoom}"` : ""}><img src="${b.img}" alt="${esc(b.alt)}"${b.focus ? ` style="object-position:${b.focus}"` : ""}></span></figure>
+     <div class="bang-text"><h2><b>${esc(b.big)}</b> <span>${esc(b.line)}</span></h2><p>${esc(b.text)}</p><a class="button glass" href="project.html?id=${b.project}">${esc(b.link)}</a></div></article>`).join("")
+    + `<div class="bang-bars" aria-hidden="true">${G.site.bangs.map(() => "<i><u></u></i>").join("")}</div><div class="bang-beam" aria-hidden="true"></div>`;
+
+  $("#road").innerHTML = `<li class="road-beam" aria-hidden="true"><i></i></li>` + G.timeline.map((t) =>
+    `<li class="stop"><strong>${esc(t.year)}</strong><div><h3>${esc(t.big)}</h3><p>${esc(t.text)}</p></div></li>`).join("");
 
   $("#press").innerHTML = G.press.map((p) =>
     `<a class="bubble" href="${p.url}" target="_blank" rel="noopener"><strong>${esc(p.outlet)}</strong><span>${esc(p.text)}</span><small>${esc(p.date)}</small></a>`).join("");
@@ -35,7 +44,7 @@
     const d = Math.min(devicePixelRatio, 1.5), W = cv.clientWidth, H = cv.clientHeight, c = cv.getContext("2d");
     cv.width = W * d; cv.height = H * d; c.scale(d, d);
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    [[.42, "#24506f", 5, 36], [.6, "#163348", 3, 54], [.84, "#080e14", 2, 92]].forEach(([base, col, blur, r]) => {
+    [[.42, "#1f659f", 5, 36], [.6, "#123c68", 3, 54], [.84, "#060a14", 2, 92]].forEach(([base, col, blur, r]) => {
       r *= Math.min(1, .6 + W / 3600); c.filter = `blur(${blur}px)`; c.fillStyle = col;
       for (let x = -r * rnd(); x < W + r * 2; x += r * (1.75 + rnd() * .75)) {
         const q = r * (.86 + rnd() * .24), y = H * base + rnd() * r * .7, lean = (rnd() - .5) * r * .35;

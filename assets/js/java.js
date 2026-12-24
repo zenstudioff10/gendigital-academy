@@ -21,7 +21,7 @@
     const cam = { x: 0, z: -.1, d: 11, tilt: 1.02, sx: 0, glow: 0, active: -1, leg: 0 };
     let W, H, dpr;
     const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
-    const shade = ["#2a5677", "#3f7397", "#6f9cbd", "#abbfd6", "#ffffff"];
+    const shade = ["#1c5487", "#2f7db9", "#5fa6da", "#a9cee9", "#ffffff"];
 
     function draw(t) {
       if (!W) size();
@@ -60,7 +60,7 @@
         const on = i === cam.active ? cam.glow : 0, seen = cam.active < 0 ? .5 : Math.max(on, i <= cam.leg + .01 ? .32 : .12);
         const a = pro(wx(p.lon), wz(p.lat), 0), b = pro(wx(p.lon), wz(p.lat), .3 + on * .85), w = Math.max(2, a[2] * (.012 + on * .022));
         const g = ctx.createLinearGradient(0, a[1], 0, b[1]);
-        g.addColorStop(0, `rgba(255,255,255,${seen})`); g.addColorStop(1, "rgba(171,191,214,0)");
+        g.addColorStop(0, `rgba(255,255,255,${seen})`); g.addColorStop(1, "rgba(120,180,226,0)");
         ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a[0] - w, a[1]); ctx.lineTo(b[0] - w * 2.6, b[1]); ctx.lineTo(b[0] + w * 2.6, b[1]); ctx.lineTo(a[0] + w, a[1]); ctx.fill();
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(a[0], a[1], w * 1.5, w * 1.5 * s, 0, 0, 6.283); ctx.fill();
         if (i !== cam.active) {

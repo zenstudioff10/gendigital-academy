@@ -4,7 +4,10 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  G.esc = esc; G.$ = $; G.$$ = $$;
+  /* Current numbers, as shown. {learners} in any content text becomes the live number. */
+  G.now = {}; G.site.stats.forEach((n) => { G.now[n.key] = n.value.toLocaleString("en") + n.suffix; });
+  const text = (s) => esc(s).replace(/\{(\w+)\}/g, (all, k) => G.now[k] ? `<span data-live="${k}">${G.now[k]}</span>` : all);
+  G.esc = text; G.$ = $; G.$$ = $$;
   G.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   G.facts = (list) => !list || !list.length ? "" :
@@ -23,6 +26,10 @@
     `<a class="brand" href="index.html" aria-label="GenDigital Academy, home"><img src="assets/img/logo.webp" width="460" height="176" alt=""></a>
      <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span><i></i><i></i></span></button>
      <nav class="nav" id="nav" aria-label="Main">${links.map((l) => `<a href="${l.url}"${l.url === here ? ' aria-current="page"' : ""}>${esc(l.label)}</a>`).join("")}</nav>`;
+
+  /* The header turns dark on light over pale sections. */
+  const tone = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.documentElement.classList.toggle("over-light", e.target.dataset.sky === "pale"); }), { rootMargin: "-44px 0px -94% 0px" });
+  requestAnimationFrame(() => $$("[data-sky]").forEach((el) => tone.observe(el)));
 
   const burger = $(".burger"), nav = $("#nav");
   const toggle = (open) => {

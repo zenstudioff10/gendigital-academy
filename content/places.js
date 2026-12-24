@@ -26,16 +26,22 @@ GEND.places = [
     img: "assets/img/work/wvi-ntt.webp", alt: "Video call with Forum Anak members from East Nusa Tenggara" }
 ];
 
-/* Growth page. */
+/* Homepage, "How we got here". {learners} shows the live number. */
 GEND.timeline = [
-  { year: "2018", text: "Fifteen primary school students in West Jakarta take our first class." },
-  { year: "2019", text: "Coding classes reach children in Jatinegara's low-cost apartments. The Jakarta Post covers it." },
-  { year: "2021", text: "A free video course with Tokopedia Academy, made for adults starting from zero." },
-  { year: "2022", text: "More than 4,000 students from 208 cities in one online class, and a MURI record." },
-  { year: "2023", text: "ASEAN Youth Summit in Jakarta, then our first work abroad, in Phnom Penh." },
-  { year: "2025", text: "Bandung and Yogyakarta open. The three cities run 46 sessions and teach 953 people in one year." },
-  { year: "2026", text: "Code the Future brings our first AI hackathon to Jakarta, and we turn eight with more than 8,300 learners." }
+  { year: "2018", big: "15 learners",          text: "Primary school students in West Jakarta take our first class, on borrowed tablets." },
+  { year: "2019", big: "First headline",       text: "Coding classes reach children in Jatinegara's low-cost apartments. The Jakarta Post covers it." },
+  { year: "2021", big: "A free video course",  text: "Made with Tokopedia Academy for adults starting from zero." },
+  { year: "2022", big: "4,000+ in one class",  text: "208 cities, one lesson with Indomobil Finance, and a MURI record." },
+  { year: "2023", big: "First work abroad",    text: "ASEAN Youth Summit in Jakarta, then mentors and students in Phnom Penh." },
+  { year: "2025", big: "Three cities",         text: "Bandung and Yogyakarta open. AI workshops with KPMG run through the year. 46 sessions, 953 people." },
+  { year: "2026", big: "{learners} learners",  text: "Code the Future brings our first AI hackathon to Jakarta, and we turn eight." }
 ];
+
+/* Impact page. The numbers for one year; cities are drawn as shares of the total. */
+GEND.year = {
+  title: "2025", total: 953, sessions: 46,
+  cities: [["Jakarta", 599], ["Bandung", 230], ["Yogyakarta", 124]]
+};
 
 GEND.chapters = [
   { city: "Jakarta", role: "Home base", text: "Curriculum, partnerships and the largest teaching team.",

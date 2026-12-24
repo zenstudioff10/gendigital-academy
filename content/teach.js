@@ -25,7 +25,7 @@ GEND.topics = [
     seen: "Taught at Code the Future and with SMK 1 Garut" }
 ];
 
-/* Ideas from Code the Future 2026. */
+/* Ideas from Code the Future 2026, shown on the Impact page. */
 GEND.studentProjects = [
   "An AI workflow that turns ideas into 3D CAD models",
   "A nurse finder for hospital inpatients",
@@ -61,6 +61,7 @@ GEND.videoSets = [
   ]}
 ];
 
+/* Shown as the last button in "Free lessons". */
 GEND.articles = [
   { title: "Are free apps really free?",              date: "December 2025", url: "https://www.gendigital.org/post/are-free-apps-really-free" },
   { title: "Digital creativity and remix culture",    date: "November 2025", url: "https://www.gendigital.org/post/digital-creativity-remix-culture" },
