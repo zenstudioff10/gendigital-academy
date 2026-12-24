@@ -22,7 +22,7 @@
         <p class="sheet-by">With ${esc(w.partner)}, ${w.year}</p>
         ${w.body.map((p) => `<p>${esc(p)}</p>`).join("")}
         ${facts(w.facts.slice(1))}
-        <div class="actions"><a class="button" href="contact.html?project=${w.id}#form">Plan something similar</a>${w.links.map(([t, u]) => `<a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>
+        <div class="actions"><a class="button" href="contact.html?like=${w.id}#form">Plan something similar</a>${w.links.map(([t, u]) => `<a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>
         <div class="sheet-turn"><button type="button" data-go="${last.id}"><span>Previous</span>${esc(last.title)}</button><button type="button" data-go="${next.id}"><span>Next</span>${esc(next.title)}</button></div>
       </div></div>
       <button class="sheet-close" type="button" data-close>Close</button>`;
@@ -54,5 +54,5 @@
   });
   box.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
   addEventListener("popstate", () => { const w = now(); if (w) { pushed = true; show(w); } else { pushed = false; hide(); } });
-  if (now() && !$("#form")) show(now());
+  if (now()) show(now());
 })();

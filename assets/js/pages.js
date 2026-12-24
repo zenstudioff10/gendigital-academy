@@ -30,7 +30,9 @@
       $("#count").textContent = `${list.length} projects`;
       if (G.watch) G.watch();
     };
-    bar.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; history.replaceState(null, "", b.dataset.type === "all" ? location.pathname : "#" + b.dataset.type); show(b.dataset.type); };
+    bar.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; history.replaceState(null, "", b.dataset.type === "all" ? location.pathname : "#" + b.dataset.type); show(b.dataset.type);
+      /* The row of filters stays in view on a phone, so bring the start of the new list back under it. */
+      const top = box.getBoundingClientRect().top; if (top < 0) scrollBy({ top: top - 150, behavior: "instant" }); };
     show(location.hash.slice(1));
   });
 
@@ -44,7 +46,7 @@
     const next = G.work[(at + 1) % G.work.length];
     body.innerHTML = `${w.img ? `<figure class="cover"><img src="assets/img/work/${w.img}" alt="${esc(w.alt)}"></figure>` : ""}
       <div class="article"><div class="article-body">${w.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-      <aside>${facts(w.facts)}${w.links.map(([l, u]) => `<p><a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(l)}</a></p>`).join("")}<p style="margin-top:2rem"><a class="button" href="contact.html?project=${w.id}#form">Plan something similar</a></p></aside></div>
+      <aside>${facts(w.facts)}${w.links.map(([l, u]) => `<p><a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(l)}</a></p>`).join("")}<p style="margin-top:2rem"><a class="button" href="contact.html?like=${w.id}#form">Plan something similar</a></p></aside></div>
       <div class="actions" style="margin-top:4rem"><a class="button soft" href="project.html?id=${next.id}">Next: ${esc(next.title)}</a><a class="button soft" href="work.html">All projects</a></div>`;
   });
 
@@ -99,7 +101,8 @@
     box.innerHTML = `<figure>${face(f)}</figure><div><blockquote>“Let's build a future where equal access to technology is a reality for all of us, together!”</blockquote><p><strong>${esc(f.name)}</strong>, ${esc(f.role)}</p><p>${f.links.map(([l, u]) => `<a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(" &nbsp; ")}</p></div>`;
     let city = ""; const own = {};
     T.divisions.forEach((d) => { city = d.city || city; (own[city] = own[city] || []).push(d); });
-    $("#team").innerHTML = T.chapters.map((c) => `<div class="city"><div class="people-head"><h2>${esc(c.city)}</h2>${c.instagram ? `<a class="textlink" href="${c.instagram}" target="_blank" rel="noopener">${esc(c.city)} on Instagram</a>` : ""}</div>${c.note ? `<p class="people-note">${esc(c.note)}</p>` : ""}${group(c.people, "lead-row")}
+    $("#cities").innerHTML = T.chapters.map((c) => `<a class="button" href="#${esc(c.city.toLowerCase())}">${esc(c.city)}</a>`).join("");
+    $("#team").innerHTML = T.chapters.map((c) => `<div class="city" id="${esc(c.city.toLowerCase())}"><div class="people-head"><h2>${esc(c.city)}</h2>${c.instagram ? `<a class="textlink" href="${c.instagram}" target="_blank" rel="noopener">${esc(c.city)} on Instagram</a>` : ""}</div>${c.note ? `<p class="people-note">${esc(c.note)}</p>` : ""}${group(c.people, "lead-row")}
       ${(own[c.city] || []).map((d) => `<div class="division"><h3>${esc(d.name)}</h3>${group(d.people, "small")}</div>`).join("")}</div>`).join("");
   });
 
@@ -139,7 +142,16 @@
     /* Links elsewhere on the site can open the form on the right subject. */
     const ask = new URLSearchParams(location.search), pick = (k) => { const o = $(`input[data-key="${k}"]`, form); if (o) o.checked = true; };
     if (ask.has("about")) pick(ask.get("about"));
-    const seen = ask.has("project") && G.work && G.work.find((w) => w.id === ask.get("project"));
+    /* Same page: picking a way fills in the first question and goes down to the form. */
+    $("#ways").addEventListener("click", (e) => {
+      const a = e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); pick(new URL(a.href).searchParams.get("about")); brief();
+      G.lenis ? G.lenis.scrollTo(form, { offset: -110 }) : form.scrollIntoView({ behavior: G.still ? "auto" : "smooth" });
+      $("input:checked", form).focus({ preventScroll: true });
+    });
+    $("#results").innerHTML = G.results.filter((r) => !r.kit).map((r, i) =>
+      `<a class="step" style="--i:${i}" href="project.html?id=${r.project}"><b class="tone">${esc(r.number)}</b><div><h3>${esc(r.partner)}</h3><p>${esc(r.text)}</p></div></a>`).join("");
+    const seen = ask.has("like") && G.work && G.work.find((w) => w.id === ask.get("like"));
     if (seen) { pick("teach"); form.message.value = `We read about "${seen.title}" with ${seen.partner} and would like to plan something similar.\n\n`; }
 
     /* The brief: a file that fills up as the form does. */

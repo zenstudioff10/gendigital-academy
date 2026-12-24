@@ -8,7 +8,6 @@
   G.now = {}; G.site.stats.forEach((n) => { G.now[n.key] = n.value.toLocaleString("en") + n.suffix; });
   const text = (s) => esc(s).replace(/\{(\w+)\}/g, (all, k) => G.now[k] ? `<span data-live="${k}">${G.now[k]}</span>` : all);
   G.esc = text; G.$ = $; G.$$ = $$;
-  try { sessionStorage.setItem("gend-open", "1"); } catch (e) {} /* no loading screen later in the same visit */
   G.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   G.facts = (list) => !list || !list.length ? "" :
@@ -25,8 +24,14 @@
 
   $("[data-head]").innerHTML =
     `<a class="brand" href="index.html" aria-label="GenDigital Academy, home"><img src="assets/img/logo.webp" width="460" height="176" alt=""></a>
+     ${ask.url === here ? "" : `<a class="button quick" href="${ask.url}">Partner</a>`}
      <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span><i></i><i></i></span></button>
      <nav class="nav" id="nav" aria-label="Main">${links.map((l) => `<a href="${l.url}"${l.url === here ? ' aria-current="page"' : ""}>${esc(l.label)}</a>`).join("")}<a class="button" href="${ask.url}"${ask.url === here ? ' aria-current="page"' : ""}>${esc(ask.label)}</a></nav>`;
+
+  /* A page opened from inside the site skips the loading screen: see load.js. */
+  let went = 0;
+  document.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (a && !a.target && a.origin === location.origin) went = Date.now(); });
+  addEventListener("pagehide", () => { if (Date.now() - went < 3000) try { sessionStorage.setItem("gend-inside", "1"); } catch (e) {} });
 
   /* The header turns dark on light over pale sections. */
   const tone = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.documentElement.classList.toggle("over-light", /^(pale|mist)$/.test(e.target.dataset.sky)); }), { rootMargin: "-44px 0px -94% 0px" });
@@ -40,6 +45,7 @@
     burger.setAttribute("aria-expanded", open);
     nav.classList.toggle("open", open);
     document.documentElement.style.overflow = open ? "hidden" : "";
+    [$("main"), $("[data-foot]")].forEach((el) => { el.inert = open; });
     if (G.lenis) open ? G.lenis.stop() : G.lenis.start();
   };
   burger.onclick = () => toggle(burger.getAttribute("aria-expanded") !== "true");
@@ -48,10 +54,10 @@
 
   /* The footer closes every page with the same invitation, so pages do not repeat it. */
   $("[data-foot]").innerHTML =
-    `${here === ask.url ? "" : `<div class="foot-ask"><h2>Reach <em>out</em></h2><div><p class="lead">Tell us who you want to reach, and we will plan the first class together.</p><div class="actions"><a class="button" href="${ask.url}">${esc(ask.label)}</a><a class="button soft" href="mailto:${s.email}">Email us</a></div></div></div>`}
+    `${here === ask.url ? "" : `<div class="foot-ask"><h2>Reach <em>out</em></h2><a class="button" href="${ask.url}">${esc(ask.label)}</a></div>`}
      <div class="foot-grid">
-       <p>Digital and AI literacy for Indonesia, taught by students since 2018.<br><a class="textlink" href="mailto:${s.email}">${s.email}</a></p>
-       <ul>${links.map((l) => `<li><a href="${l.url}">${esc(l.label)}</a></li>`).join("")}</ul>
+       <p><a class="textlink" href="mailto:${s.email}">${s.email}</a></p>
+       <ul class="foot-pages">${links.map((l) => `<li><a href="${l.url}">${esc(l.label)}</a></li>`).join("")}</ul>
        <ul>${s.social.map((l) => `<li><a href="${l.url}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join("")}</ul>
      </div>
      <div class="mark" aria-hidden="true"><span class="mark-line">GenDigital</span><span class="mark-fill">GenDigital</span><i></i></div>

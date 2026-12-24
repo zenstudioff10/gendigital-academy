@@ -31,14 +31,16 @@
       const top = !!h.closest(".page-head"), soft = [], hard = [];
       const split = new SplitText(h, { type: "words", mask: "words", wordsClass: "w" });
       split.words.forEach((w) => (w.closest("em") ? soft : hard).push(w));
-      const tl = gsap.timeline({ onComplete: () => split.revert(), delay: top ? .1 : 0, scrollTrigger: top ? null : { trigger: h, start: "top 86%", once: true } });
+      const tl = gsap.timeline({ onComplete: () => split.revert(), delay: top ? .1 : 0, paused: top && !!window.GENDopen, scrollTrigger: top ? null : { trigger: h, start: "top 86%", once: true } });
       tl.from(hard, { yPercent: 142, duration: .95, ease: "expo.out", stagger: .055 }, 0);
       if (soft.length) tl.from(soft, { xPercent: -112, skewX: 14, duration: 1.25, ease: "expo.out", stagger: .08 }, .16);
+      if (top && window.GENDopen) window.GENDopen.then(() => tl.play());
     });
 
     if ($(".slide")) slides();
     if ($(".hero")) home();
     if ($(".grow")) counter();
+    if ($(".steps")) steps(gsap.matchMedia());
     if ($(".road")) road(gsap.matchMedia());
     if ($(".discs-track")) discs(gsap.matchMedia());
     if ($(".shares")) gsap.fromTo(".share i", { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: ".shares", start: "top 88%", end: "top 40%", scrub: true } });
@@ -127,15 +129,17 @@
     mm.add("(min-width: 861px)", () => { $$(".quote").forEach((q, i) => gsap.fromTo(q, { y: i % 2 ? 150 : 60 }, { y: i % 2 ? -70 : -20, ease: "none", scrollTrigger: { trigger: q, start: "top bottom", end: "bottom top", scrub: true } })); });
     $$(".quote").forEach((q) => gsap.fromTo(q.children, { opacity: 0 }, { opacity: 1, duration: .9, stagger: .1, ease: "power2.out", scrollTrigger: { trigger: q, start: "top 86%", once: true } }));
 
-    /* 6. Results: the steps grow out of the floor, smallest first, so the biggest number arrives last */
+    map(mm);
+  }
+
+  function steps(mm) {
+    /* Partner page: the steps grow out of the floor, smallest first, so the biggest number arrives last */
     mm.add("(min-width: 861px)", () => {
-      const steps = $$(".step"), tl = gsap.timeline({ scrollTrigger: { trigger: ".steps", start: "top 82%", end: "bottom 88%", scrub: true } });
-      steps.forEach((el, i) => tl.fromTo(el, { yPercent: 101, clipPath: "inset(0% 0% 101% 0%)" }, { yPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 1 + (4 - i) * .1, ease: "power2.out" }, (4 - i) * .2));
-      return () => gsap.set(steps, { clearProps: "all" });
+      const all = $$(".step"), tl = gsap.timeline({ scrollTrigger: { trigger: ".steps", start: "top 82%", end: "bottom 88%", scrub: true } });
+      all.forEach((el, i) => tl.fromTo(el, { yPercent: 101, clipPath: "inset(0% 0% 101% 0%)" }, { yPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 1 + (all.length - 1 - i) * .1, ease: "power2.out" }, (all.length - 1 - i) * .2));
+      return () => gsap.set(all, { clearProps: "all" });
     });
     mm.add("(max-width: 860px)", () => { $$(".step").forEach((el) => gsap.fromTo(el, { y: 90, scale: .94 }, { y: 0, scale: 1, ease: "power1.out", scrollTrigger: { trigger: el, start: "top 100%", end: "top 72%", scrub: true } })); });
-
-    map();
   }
 
   /* 1. Opening. The headline is written, then the three folders land on the page one after another,
@@ -166,7 +170,7 @@
       .to(".hero-text > :not(svg)", { opacity: 0, duration: .34, stagger: .05 }, .06)
       .to("h1 .line:nth-child(odd)", { xPercent: -7, duration: .5 }, .06).to("h1 .line:nth-child(even)", { xPercent: 7, duration: .5 }, .06)
       .to(".glass-folder", { yPercent: -150, rotation: 16, opacity: 0, duration: .6 }, .05)
-      .to(".stats-row", { y: () => -(innerHeight * (phone ? .22 : .2)), scale: phone ? 1.04 : 1.16, duration: .85, ease: "power1.inOut" }, .1)
+      .to(".stats-row", { y: () => { const r = $(".stats-row"); return phone ? innerHeight * .52 - r.offsetTop - r.offsetHeight / 2 : innerHeight * -.2; }, scale: phone ? 1.04 : 1.16, duration: .85, ease: "power1.inOut" }, .1)
       .to({}, { duration: .08 });
     if (fine) {
       const f = $(".glass-folder"), x = gsap.quickTo(f, "x", { duration: 1.2, ease: "power3" }), row = gsap.quickTo(".stats-row", "x", { duration: 1.2, ease: "power3" });
@@ -222,36 +226,62 @@
     });
   }
 
-  function map() {
-    const { cam, wx, wz, stops } = atlas, cards = $$(".place"), dots = $$("#map-dots button"), P = G.places;
-    const phone = () => innerWidth < 861;
-    /* On a phone the card covers the lower half, so the view is a little wider and the place sits above it. */
-    const whole = () => ({ x: 0, z: phone() ? -3 : -.6, d: phone() ? 51 : 82, sx: phone() ? 0 : -.15, tilt: 1.12 });
-    const view = (p) => { if (!p.lon) return whole(); const [lon, lat] = p.centre || [p.lon, p.lat], d = p.wide || 5; return { x: wx(lon), z: wz(lat), d: phone() ? d * .8 : d, sx: phone() ? 0 : -.17, tilt: .86 }; };
-    gsap.set(cards, { opacity: 0 });
-    Object.assign(cam, whole(), { d: phone() ? 51 : 52, sx: 0, sy: phone() ? .16 : 0 });
-    let at = -1;
-    const mark = () => { const n = Math.min(P.length - 1, Math.floor(tl.time() - .7)); if (n === at) return; at = n;
-      dots.forEach((d, k) => k === n ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")); cards.forEach((c, k) => c.style.pointerEvents = k === n ? "auto" : "none"); };
-    const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: mark });
-    P.forEach((p, i) => {
-      const t = i + .45, k = stops.indexOf(p), to = view(p), from = i ? view(P[i - 1]) : whole();
-      /* Long hops pull back first, so the flight crosses the map instead of a blur of squares. */
-      const high = Math.max(to.d, from.d, Math.hypot(to.x - from.x, to.z - from.z) * 1.1);
-      const lift = i && high > to.d * 1.15 && high > from.d * 1.15;
-      tl.to(cam, { x: to.x, z: to.z, sx: to.sx, sy: 0, tilt: to.tilt, duration: .55 }, t);
-      if (lift) tl.to(cam, { d: high, duration: .27, ease: "power2.out" }, t).to(cam, { d: to.d, duration: .28, ease: "power2.in" }, t + .27);
-      else tl.to(cam, { d: to.d, duration: .55, ease: to.d < from.d ? "power3.out" : "power2.inOut" }, t);
-      tl.to(cam, { glow: 0, duration: .2 }, t).set(cam, { active: p.lon ? k : -1 }, t + .22).to(cam, { glow: 1, all: p.lon ? 0 : 1, duration: .3 }, t + .24);
-      if (p.lon && k) tl.to(cam, { leg: k, duration: .5 }, t);
-      if (i) tl.to(cards[i - 1], { opacity: 0, x: -40, duration: .16, ease: "power2.in" }, t);
-      tl.fromTo(cards[i], { opacity: 0, x: 70, rotation: 3 }, { opacity: 1, x: 0, rotation: 0, duration: .26, ease: "power2.out" }, t + .3);
+  /* The map. Wide screens: the page scrolls through the places. Phones: one screen, and the cards
+     under the map are swiped sideways. Both only move one timeline, which holds every camera flight. */
+  function map(mm) {
+    const { cam, wx, wz, stops } = atlas, cards = $$(".place"), dots = $$("#map-dots button"), rail = $("#places"), bar = $("#map-dots"), P = G.places;
+    const now = (n) => dots.forEach((d, k) => k === n ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current"));
+
+    const flights = (phone) => {
+      /* On a phone the card covers the lower half, so the view is a little wider and the place sits above it. */
+      const whole = () => ({ x: 0, z: phone ? -3 : -.6, d: phone ? 51 : 82, sx: phone ? 0 : -.15, tilt: 1.12 });
+      const view = (p) => { if (!p.lon) return whole(); const [lon, lat] = p.centre || [p.lon, p.lat], d = p.wide || 5; return { x: wx(lon), z: wz(lat), d: phone ? d * .8 : d, sx: phone ? 0 : -.17, tilt: .86 }; };
+      Object.assign(cam, whole(), { d: phone ? 51 : 52, sx: 0, sy: 0, glow: 0, active: -1, leg: 0, all: 0 });
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
+      P.forEach((p, i) => {
+        const t = i + .45, k = stops.indexOf(p), to = view(p), from = i ? view(P[i - 1]) : whole();
+        /* Long hops pull back first, so the flight crosses the map instead of a blur of squares. */
+        const high = Math.max(to.d, from.d, Math.hypot(to.x - from.x, to.z - from.z) * 1.1);
+        const lift = i && high > to.d * 1.15 && high > from.d * 1.15;
+        tl.to(cam, { x: to.x, z: to.z, sx: to.sx, sy: 0, tilt: to.tilt, duration: .55 }, t);
+        if (lift) tl.to(cam, { d: high, duration: .27, ease: "power2.out" }, t).to(cam, { d: to.d, duration: .28, ease: "power2.in" }, t + .27);
+        else tl.to(cam, { d: to.d, duration: .55, ease: to.d < from.d ? "power3.out" : "power2.inOut" }, t);
+        tl.to(cam, { glow: 0, duration: .2 }, t).set(cam, { active: p.lon ? k : -1 }, t + .22).to(cam, { glow: 1, all: p.lon ? 0 : 1, duration: .3 }, t + .24);
+        if (p.lon && k) tl.to(cam, { leg: k, duration: .5 }, t);
+        if (phone) return;
+        if (i) tl.to(cards[i - 1], { opacity: 0, x: -40, duration: .16, ease: "power2.in" }, t);
+        tl.fromTo(cards[i], { opacity: 0, x: 70, rotation: 3 }, { opacity: 1, x: 0, rotation: 0, duration: .26, ease: "power2.out" }, t + .3);
+      });
+      return tl.to({}, { duration: .45 });
+    };
+
+    mm.add("(min-width: 861px)", () => {
+      gsap.set(cards, { opacity: 0 });
+      const tl = flights(false); let at = -1;
+      tl.eventCallback("onUpdate", () => { const n = Math.min(P.length - 1, Math.floor(tl.time() - .7)); if (n === at) return; at = n; now(n); cards.forEach((c, k) => c.style.pointerEvents = k === n ? "auto" : "none"); });
+      const st = ScrollTrigger.create({ animation: tl, trigger: ".map-track", start: "top top", end: "bottom bottom", scrub: .5 });
+      dots.forEach((d, i) => d.onclick = () => { const y = st.start + (st.end - st.start) * ((i + 1.08) / tl.duration()); G.lenis ? G.lenis.scrollTo(y) : scrollTo({ top: y, behavior: "smooth" }); });
+      const fresh = () => tl.invalidate(); addEventListener("resize", fresh);
+      return () => { removeEventListener("resize", fresh); gsap.set(cards, { clearProps: "all" }); };
     });
-    tl.to({}, { duration: .45 });
-    const st = ScrollTrigger.create({ animation: tl, trigger: ".map-track", start: "top top", end: "bottom bottom", scrub: .5 });
-    dots.forEach((d, i) => d.onclick = () => { const y = st.start + (st.end - st.start) * ((i + 1.08) / tl.duration()); G.lenis ? G.lenis.scrollTo(y) : scrollTo({ top: y, behavior: "smooth" }); });
+
+    mm.add("(max-width: 860px)", () => {
+      const tl = flights(true), last = P.length - 1; let entered = false, at = -1;
+      const room = () => rail.scrollWidth - rail.clientWidth;
+      const follow = () => {
+        const q = Math.max(0, Math.min(1, rail.scrollLeft / room())) * last, n = Math.round(q);
+        if (n !== at) { at = n; now(n); cards.forEach((c, k) => c.classList.toggle("on", k === n)); bar.scrollTo({ left: dots[n].offsetLeft - (bar.clientWidth - dots[n].offsetWidth) / 2, behavior: "smooth" }); }
+        if (entered) gsap.to(tl, { time: q + 1.12, duration: .7, ease: "power3.out", overwrite: true });
+      };
+      rail.addEventListener("scroll", follow, { passive: true });
+      dots.forEach((d, i) => d.onclick = () => rail.scrollTo({ left: room() * i / last, behavior: "smooth" }));
+      ScrollTrigger.create({ trigger: ".map-stage", start: "top 45%", once: true, onEnter: () => { entered = true; gsap.to(tl, { time: 1.12, duration: 1.8, ease: "power2.inOut", overwrite: true, onComplete: follow }); } });
+      follow();
+      return () => rail.removeEventListener("scroll", follow);
+    });
+
     let seen = false; new IntersectionObserver((e) => seen = e[0].isIntersecting).observe($(".map-stage"));
-    addEventListener("resize", () => { atlas.size(); tl.invalidate(); });
+    addEventListener("resize", atlas.size);
     gsap.ticker.add((t) => { if (seen) atlas.draw(t); });
   }
 
@@ -282,8 +312,9 @@
   function counter() {
     const el = $(".counter span"), goal = () => +G.now.learners.replace(/\D/g, ""), o = { p: 0 };
     el.dataset.busy = "1"; el.textContent = "15";
-    gsap.to(o, { p: 1, duration: 3.2, delay: .7, ease: "power3.inOut",
+    const run = gsap.to(o, { p: 1, paused: !!window.GENDopen, duration: 3.2, delay: .7, ease: "power3.inOut",
       onUpdate: () => { el.textContent = Math.round(15 + (goal() - 15) * o.p).toLocaleString("en"); },
       onComplete: () => { delete el.dataset.busy; el.textContent = G.now.learners; } });
+    if (window.GENDopen) window.GENDopen.then(() => run.play());
   }
 })();

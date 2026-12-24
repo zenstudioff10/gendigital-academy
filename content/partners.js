@@ -19,9 +19,10 @@ GEND.logos = [
   { name: "Anak Edukasih",          img: "anak-edukasih.webp", fill: true }
 ];
 
-/* Homepage result cards, biggest first. project: the id of a project in work.js. */
+/* Result steps on the partner page, biggest first. project: the id of a project in work.js.
+   kit: true keeps a result for the PDF only, because the homepage already opens with it. */
 GEND.results = [
-  { partner: "Indomobil Finance", number: "4,000+", text: "Students from 208 cities in one 90-minute class, recognised as a MURI national record.", project: "imfi" },
+  { partner: "Indomobil Finance", number: "4,000+", text: "Students from 208 cities in one 90-minute class, recognised as a MURI national record.", project: "imfi", kit: true },
   { partner: "Wahana Visi Indonesia", number: "360+", text: "Children and teenagers across East Nusa Tenggara, West Kalimantan and Jakarta.", project: "independence-2024" },
   { partner: "Rumah Faye", number: "12", text: "Weekly classes for children recovering from trafficking and exploitation.", project: "rumah-faye" },
   { partner: "Sido Muncul", number: "3", text: "Communities in Semarang: local vendors, a youth group and young farmers.", project: "sidomuncul-2023" },

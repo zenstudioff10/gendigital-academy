@@ -7,14 +7,15 @@
    tab:   short name for the buttons under the map.
    pin:   name written on the map, if it differs from the card.
    A place with no lon / lat zooms out to all of Indonesia.
+   link:  optional button on the card: ["Label", "address"].
    ------------------------------------------------------------------ */
 window.GEND = window.GEND || {};
 
 GEND.places = [
   { name: "Jakarta", lon: 106.83, lat: -6.2, wide: 4, date: "Since November 2018",
     also: [["Tangerang", 106.63, -6.18], ["Bogor", 106.8, -6.6]],
-    text: "Our first class was 15 primary school students in West Jakarta, learning on borrowed tablets. Most sessions still run here, with others in Bogor and Tangerang.",
-    facts: [["15", "students in the first class"], ["599", "learners taught in 2025"]],
+    text: "Where we started, and where most sessions still run, with others in Bogor and Tangerang.",
+    facts: [],
     img: "assets/img/work/independence-2024.webp", alt: "Children gathered under a red canopy in Jakarta" },
   { name: "Bandung", lon: 107.61, lat: -6.92, wide: 4, date: "Our first regional chapter",
     also: [["Garut", 107.9, -7.21]],
@@ -27,7 +28,7 @@ GEND.places = [
     img: "assets/img/work/sidomuncul-2025.webp", alt: "Mentors and participants with a GenDigital x Sido Muncul banner" },
   { name: "Yogyakarta", lon: 110.37, lat: -7.8, wide: 4, date: "Our newest chapter",
     text: "AI study tools at Pondok Pesantren Khodijah, deepfakes and privacy at Jogjakarta Montessori, and digital wellbeing at Rumah Yatim Monjali.",
-    facts: [["124", "learners in 2025, its first year"], ["290+", "sign-ups for the webinar run with Bandung"]], img: "", alt: "" },
+    facts: [["290+", "sign-ups for the webinar run with Bandung"]], img: "", alt: "" },
   { name: "Bali", lon: 115.52, lat: -8.49, wide: 6, date: "Online, 2024 to 2025",
     text: "Weekly classes for the children of Kaura Bali. They started with typing and digital art, then moved on to digital footprints and Google Docs.",
     facts: [["11", "weeks of classes"]], img: "", alt: "" },
@@ -46,10 +47,9 @@ GEND.places = [
     also: [["Phnom Penh", 104.92, 11.56]], centre: [103.6, 6.4],
     text: "A three-week course for refugee youth with Global Shapers Kuala Lumpur. In Cambodia we introduced the programme to mentors who teach it in Phnom Penh.",
     facts: [["3 weeks", "in Kuala Lumpur"], ["250+", "students in Cambodia"]], img: "", alt: "" },
-  { name: "208 cities at once", tab: "All Indonesia", date: "17 August 2022, online",
-    text: "On Independence Day 2022, students across the country joined one 90-minute class with Indomobil Finance. It set a MURI national record.",
-    facts: [["4,000+", "students at once"], ["300", "schools, approximately"]],
-    img: "assets/img/work/imfi.webp", alt: "A video call grid showing dozens of classrooms joining at once" }
+  { name: "Where next?", tab: "Your city", date: "Online or in person",
+    text: "Tell us about a community you want to reach, in any city.",
+    facts: [], img: "", alt: "", link: ["Suggest a place", "contact.html?about=class#form"] }
 ];
 
 /* COMING UP, on the homepage under the map. Add an event and the section appears;
@@ -58,16 +58,16 @@ GEND.places = [
 GEND.next = [
 ];
 
-/* Homepage, "How we got here". {learners} shows the live number. */
+/* Impact page, "How we got here". {learners} shows the live number. */
 GEND.timeline = [
   { year: "2018", big: "15 learners",          text: "Primary school students in West Jakarta take our first class, on borrowed tablets." },
   { year: "2019", big: "First headline",       text: "Coding classes reach children in Jatinegara's low-cost apartments. The Jakarta Post covers it." },
   { year: "2021", big: "A free video course",  text: "Made with Tokopedia Academy for adults starting from zero." },
-  { year: "2022", big: "4,000+ in one class",  text: "208 cities, one lesson with Indomobil Finance, and a MURI record." },
-  { year: "2023", big: "First work abroad",    text: "ASEAN Youth Summit in Jakarta, then mentors and students in Phnom Penh." },
+  { year: "2022", big: "A national record",    text: "One Independence Day lesson with Indomobil Finance, recognised by MURI." },
+  { year: "2023", big: "First work abroad",    text: "We introduce the programme to mentors in Phnom Penh, who teach it to their own students." },
   { year: "2024", big: "Bali to Kuala Lumpur", text: "Weekly online classes for children in Bali, and a three-week course for refugee youth in Malaysia." },
-  { year: "2025", big: "Three cities",         text: "Bandung and Yogyakarta open. AI workshops with KPMG run through the year. 46 sessions, 953 people." },
-  { year: "2026", big: "{learners} learners",  text: "Code the Future brings our first AI hackathon to Jakarta, and we turn eight." },
+  { year: "2025", big: "Three cities",         text: "Bandung and Yogyakarta open, and AI workshops with KPMG run through the year." },
+  { year: "2026", big: "First AI hackathon",   text: "Code the Future brings two months of building to Jakarta, and we turn eight." },
   { year: "2027", big: "5,000 more",           text: "The goal we set in May 2026: 5,000 new learners in Jakarta, Bandung and Yogyakarta within a year." }
 ];
 

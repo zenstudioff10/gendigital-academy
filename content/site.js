@@ -33,12 +33,12 @@ GEND.site = {
     goal: "5,000 new digital learners in Jakarta, Bandung and Yogyakarta within a year of Code the Future 2026, with a focus on AI literacy."
   },
 
-  /* Ways to work together: the homepage list and the choices in the contact form. key links the two. */
+  /* Ways to work together: the list on the partner page and the choices in its form. key links the two. */
   ways: [
     { key: "tools", title: "Give access to tools", text: "AI credits, software and devices go straight into workshops and student projects." },
     { key: "teach", title: "Teach a series with us", text: "Your specialists and our mentors, one class at a time. KPMG and ISCO Foundation did this in 2025." },
-    { key: "event", title: "Back one large event", text: "Indomobil Finance reached 208 cities in 90 minutes. Skystar Capital helped launch a national hackathon." },
-    { key: "class", title: "Reach a community you care about", text: "Sido Muncul brought us to vendors and young farmers in Semarang, and we came back." }
+    { key: "event", title: "Back one large event", text: "A national webinar, a hackathon or a class that sets a record. You bring the stage, we bring the mentors." },
+    { key: "class", title: "Reach a community you care about", text: "Children, teenagers, local vendors or young farmers. We have taught all of them, online and in person." }
   ],
 
   nav: [
@@ -76,7 +76,7 @@ GEND.site = {
       img: "assets/img/work/code-the-future.webp", focus: "50% 8%", alt: "Organisers and guests at Code the Future 2026" }
   ],
 
-  /* Photo stack on the Contact page. */
+  /* Photo stack beside the form on the partner page. Not shown on phones. */
   contactPhotos: [
     { img: "assets/img/work/contact-3.webp", alt: "Mentors helping children around laptops at a long table" },
     { img: "assets/img/work/contact-2.webp", alt: "A crowd in red cheering at an Independence Day event" },

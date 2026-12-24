@@ -1,11 +1,14 @@
-/* Loading screen. Shows once per visit, when the site is opened on the homepage.
+/* Loading screen. Shows whenever someone enters the site, on any page, and on a reload.
+   Moving from page to page inside the site, and Back or Forward, never shows it.
    The word is the progress bar: it starts as large squares and sharpens from left to right
    as fonts, scripts and the first photos arrive. Then the screen breaks up into squares.
    A click or a key skips it. Reduced motion never sees it. Nothing here waits longer than LIMIT. */
 (function () {
   const WORD = "GENDIGITAL", SHORTEST = 1.7, LIMIT = 6;
-  let seen; try { seen = sessionStorage.getItem("gend-open"); sessionStorage.setItem("gend-open", "1"); } catch (e) {}
-  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const how = (performance.getEntriesByType("navigation")[0] || {}).type;
+  let inside = document.referrer.startsWith(location.origin + "/") && how !== "reload";
+  try { inside = inside || (!!sessionStorage.getItem("gend-inside") && how !== "reload"); sessionStorage.removeItem("gend-inside"); } catch (e) {}
+  if (inside || how === "back_forward" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const box = document.createElement("div"); box.className = "load"; box.setAttribute("aria-hidden", "true");
   box.innerHTML = "<canvas></canvas><p>0%</p>"; document.body.prepend(box);

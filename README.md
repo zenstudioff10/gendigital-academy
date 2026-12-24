@@ -34,7 +34,7 @@ The headline, vision and mission change rarely, so they are written straight int
 | What We Teach | Six subjects and the free lessons |
 | Team | Everyone, city by city |
 | Media Kit | Logo files, colours and wording; the PDF holds the full story |
-| Partner with us (`contact.html`) | The form, starting from what the partner has in mind |
+| Partner with us (`contact.html`) | Everything a partner needs in one place: ways to work together, results with partners, then the form |
 
 Each fact has one home, so nothing is told twice. The closing "Reach out" and the footer come from `assets/js/shell.js` and appear on every page.
 
@@ -42,14 +42,14 @@ Each fact has one home, so nothing is told twice. The closing "Reach out" and th
 A click on any project opens it on top of the page (`assets/js/project.js`). The address changes to `?project=its-id`, so a partner can be sent straight to it, for example `work.html?project=imfi`. `project.html?id=imfi` still works as a full page.
 
 ### Loading screen and slogan pixels
-The loading screen (`assets/js/load.js`) shows once per visit, only when the site is opened on the homepage. It follows what has really loaded, never waits longer than about six seconds, and a click or a key skips it. To change the word or the timing, edit `WORD`, `SHORTEST` and `LIMIT` at the top of the file. To show it only once ever on each device, replace both `sessionStorage` words in `load.js` and the one in `shell.js` with `localStorage`. To remove it, delete the `load.js` line from `index.html`.
+The loading screen (`assets/js/load.js`) shows every time someone enters the site, on whichever page they open first, and after a reload. Moving between pages inside the site, and Back or Forward, does not show it again. It follows what has really loaded, never waits longer than about six seconds, and a click or a key skips it. Visitors who ask for reduced motion never see it. To change the word or the timing, edit `WORD`, `SHORTEST` and `LIMIT` at the top of the file. To remove it from a page, delete the `load.js` line from that page.
 
 The slogan breaks into pixels under the cursor (`assets/js/pixels.js`). It reads the headline from the page, so changing the slogan in `index.html` is enough. `SIZE`, `REACH`, `HOLD` and `THROW` at the top set how big the squares are, how wide the trail is, how long it stays and how far loose squares fly.
 
 People who ask their device for less motion see neither.
 
 ### Map stops and upcoming events
-Both live in `content/places.js`. Add a place to `GEND.places` with its longitude and latitude and the map flies there by itself. Add an event to `GEND.next` and a "Coming up" section appears on the homepage; it hides itself once the date has passed.
+Both live in `content/places.js`. Add a place to `GEND.places` with its longitude and latitude and the map flies there by itself. Add an event to `GEND.next` and a "Coming up" section appears on the homepage; it hides itself once the date has passed. On a computer the page scrolls through the stops; on a phone the cards under the map are swiped sideways.
 
 ### Live learner number
 The learner, collaboration and location numbers can follow a Google Sheet, on every page, without uploading anything.
@@ -80,13 +80,19 @@ If a page looks empty after an edit, a comma or quote is missing in the file you
 The page offers the logo files, the brand colours (click to copy) and one paragraph to copy. "Save as PDF" prints two A4 pages with everything a partner needs: numbers, results, press, subjects, partners and people. The PDF builds itself from the content files. Update the date in `kit` when you change something.
 
 ### Links that fill in the contact form
-`contact.html?about=teach#form` opens the form with a subject chosen (the keys are in `ways`), and `contact.html?project=imfi#form` starts it from a project. Useful in emails to partners.
+`contact.html?about=teach#form` opens the form with a subject chosen (the keys are in `ways`), and `contact.html?like=imfi#form` starts it from a project. Useful in emails to partners.
 
 ### Headline photos
 The three photos in the homepage folders sit in `site.js` under the headline numbers. Photos show in their own colours.
 
 ## Fonts
 Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save your licensed TT Interphases files over `assets/fonts/heading-bold.woff2` and `assets/fonts/heading-regular.woff2`. Body text is Poppins. Italic accents are Newsreader.
+
+### One home for each fact
+To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit. A result marked `kit: true` in `content/partners.js` is printed in the PDF only, because Home already opens with it.
+
+### After changing a CSS or JS file
+Browsers keep files for about ten minutes. The pages load them with `?v=8` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.
