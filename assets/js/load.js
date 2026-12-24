@@ -1,0 +1,82 @@
+/* Loading screen. Shows once per visit, when the site is opened on the homepage.
+   The word is the progress bar: it starts as large squares and sharpens from left to right
+   as fonts, scripts and the first photos arrive. Then the screen breaks up into squares.
+   A click or a key skips it. Reduced motion never sees it. Nothing here waits longer than LIMIT. */
+(function () {
+  const WORD = "GENDIGITAL", SHORTEST = 1.7, LIMIT = 6;
+  let seen; try { seen = sessionStorage.getItem("gend-open"); sessionStorage.setItem("gend-open", "1"); } catch (e) {}
+  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const box = document.createElement("div"); box.className = "load"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = "<canvas></canvas><p>0%</p>"; document.body.prepend(box);
+  const cv = box.firstChild, label = box.lastChild, c = cv.getContext("2d");
+  let open; window.GENDopen = new Promise((r) => { open = r; });
+  ["wheel", "touchmove"].forEach((n) => box.addEventListener(n, (e) => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
+
+  /* What we wait for. */
+  let ready = 0, skip = false, font = false;
+  const got = (n) => () => { ready += n; };
+  const face = (f) => document.fonts.load(f, WORD).catch(() => {});
+  face("700 90px Heading").then(() => { font = true; mips = null; ready += .15; });
+  face("italic 400 90px Accent").then(got(.1)); face("400 16px Poppins").then(got(.05));
+  document.addEventListener("DOMContentLoaded", () => {
+    ready += .3; const im = [...document.querySelectorAll(".stat img")];
+    if (!im.length) ready += .4;
+    im.forEach((i) => i.decode().catch(() => {}).then(got(.4 / im.length)));
+  });
+  const leave = () => { skip = true; };
+  box.addEventListener("pointerdown", leave); addEventListener("keydown", leave);
+
+  const hash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+  const RAMP = [[8, 13, 24], [18, 58, 104], [47, 125, 185], [148, 197, 234]];
+  const shade = (v) => { v = Math.max(0, Math.min(2.999, v * 3)); const i = v | 0, f = v - i; return `rgb(${RAMP[i].map((a, k) => Math.round(a + (RAMP[i + 1][k] - a) * f))})`; };
+  const INK = ["#fff", "#fff", "#f2f8ff", "#d3e6f8", "#a9cee9", "#7fb0e0"];
+  let W, H, D, C, nx, ny, mips, top, rows;
+
+  function size() {
+    D = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(innerHeight * D);
+    C = Math.max(32, Math.round(W / (innerWidth < 861 ? 12 : 24) / 32) * 32);
+    nx = Math.ceil(W / C); ny = Math.ceil(H / C); mips = null;
+  }
+  /* The word at six resolutions, each half as fine as the one before. */
+  function draw() {
+    const edge = Math.max(20, Math.min(72, innerWidth * .042)) * D, t = document.createElement("canvas"), x = t.getContext("2d");
+    x.font = "700 100px Heading, sans-serif"; const fs = (W - edge * 2) / (x.measureText(WORD).width - 100 * .012 * WORD.length) * 100;
+    rows = Math.ceil(fs * .8 / C) + 1; top = Math.max(0, Math.round((ny - rows) / 2)); t.width = nx * C; t.height = rows * C;
+    x.font = `700 ${fs}px Heading, sans-serif`; x.fillStyle = "#fff"; let px = edge; const base = rows * C / 2 + fs * .36;
+    for (const ch of WORD) { x.fillText(ch, px, base); px += x.measureText(ch).width - fs * .012; }
+    mips = [t];
+    for (let i = 1; i < 6; i++) { const p = mips[i - 1], m = document.createElement("canvas"), g = m.getContext("2d"); m.width = p.width / 2; m.height = p.height / 2; g.drawImage(p, 0, 0, m.width, m.height); mips.push(m); }
+    mips.forEach((m, i) => { const g = m.getContext("2d"); g.globalCompositeOperation = "source-in"; g.fillStyle = INK[i]; g.fillRect(0, 0, m.width, m.height); });
+  }
+
+  let p = 0, last = 0, spent = 0, out = -1, told = false;
+  function frame(now) {
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; spent += dt;
+    if (out < 0) {
+      const goal = skip || spent > LIMIT ? 1 : Math.min(1, ready + .001);
+      p = Math.min(goal, p + dt / (skip ? .25 : SHORTEST)); label.textContent = Math.round(p * 100) + "%";
+      if (p >= 1) { out = 0; box.classList.add("out"); }
+    } else out += dt;
+    if (font && !mips) draw();
+    c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
+    const tick = now / 140 | 0;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const u = (i + .5) / nx, v = (j + .5) / ny, r = hash(i + 1, j + 7);
+      /* leaving: squares go in a loose wave from the left, each one lighting up first */
+      const go = out < 0 ? -1 : out - (u * .42 + Math.abs(v - .5) * .16 + r * .26);
+      if (go > .1) continue;
+      const rim = Math.max(0, Math.hypot((u - .22) * .95, (v - .5) * 1.2) - .5) * 1.9;
+      c.fillStyle = go > 0 ? (r > .5 ? "#a9cee9" : "#5798ca") : shade(rim * (.3 + .7 * p) + (hash(i * 9 + j, tick + (i * 7 + j) % 6) - .5) * .05);
+      c.fillRect(i * C, j * C, C, C);
+      if (mips && go <= 0 && j >= top && j < top + rows) {
+        const lv = Math.max(0, Math.min(5, Math.floor(6.4 - (p * 1.75 - u * .75) * 6.4 + (r - .5) * .9))), z = C >> lv;
+        c.drawImage(mips[lv], i * z, (j - top) * z, z, z, i * C, j * C, C, C);
+      }
+    }
+    if (out > .2 && !told) { told = true; open(); }
+    if (out > .98) { box.remove(); removeEventListener("keydown", leave); removeEventListener("resize", size); return; }
+    requestAnimationFrame(frame);
+  }
+  size(); addEventListener("resize", size); requestAnimationFrame(frame);
+})();

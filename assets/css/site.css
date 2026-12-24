@@ -167,6 +167,19 @@ section, footer { position: relative; }
 .hero .actions { justify-content: center; margin-top: clamp(.9rem, 2.2svh, 1.5rem); }
 .glass-folder { position: absolute; z-index: -1; width: min(19vw, 29svh); left: calc(50% + min(18vw, 27svh)); top: clamp(5.6rem, 11.5svh, 8rem); rotate: 7deg; overflow: visible; filter: drop-shadow(0 0 26px rgb(214 232 255 / .85)) drop-shadow(0 26px 40px rgb(14 58 120 / .35)); }
 
+/* Slogan pixels: assets/js/pixels.js */
+.hero h1 { position: relative; }
+.pix { position: absolute; max-width: none; pointer-events: none; }
+.pix-on { color: transparent; }
+
+/* Loading screen: assets/js/load.js */
+.load { position: fixed; inset: 0; z-index: 200; background: #080d18; overflow: hidden; touch-action: none; }
+.load.out { background: none; pointer-events: none; }
+.load canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.load p { position: absolute; left: var(--edge); bottom: 1.6rem; font: 700 clamp(1.6rem, 2.9vw, 2.9rem)/1 Heading, sans-serif; letter-spacing: -.045em; font-variant-numeric: tabular-nums; transition: opacity .2s; }
+.load.out p { opacity: 0; }
+@media print { .load { display: none; } }
+
 /* Keeps the hero back until its opening is ready. Shows by itself if scripts fail. */
 .wait .hero-stage { opacity: 0; animation: show 0s 2.5s forwards; }
 @keyframes show { to { opacity: 1; } }

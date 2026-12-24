@@ -35,6 +35,13 @@ The headline, vision and mission change rarely, so they are written straight int
 
 "People reached" on the Impact page is built from `facts` in `content/work.js`: any fact with a number and a word like students, children, learners or participants. The old `growth.html` address forwards to `impact.html`.
 
+### Loading screen and slogan pixels
+The loading screen (`assets/js/load.js`) shows once per visit, only when the site is opened on the homepage. It follows what has really loaded, never waits longer than about six seconds, and a click or a key skips it. To change the word or the timing, edit `WORD`, `SHORTEST` and `LIMIT` at the top of the file. To show it only once ever on each device, replace both `sessionStorage` words in `load.js` and the one in `shell.js` with `localStorage`. To remove it, delete the `load.js` line from `index.html`.
+
+The slogan breaks into pixels under the cursor (`assets/js/pixels.js`). It reads the headline from the page, so changing the slogan in `index.html` is enough. `SIZE`, `REACH` and `HOLD` at the top set how big the squares are, how wide the trail is and how long it stays.
+
+People who ask their device for less motion see neither.
+
 ### Live learner number
 The learner, collaboration and location numbers can follow a Google Sheet, on every page, without uploading anything.
 

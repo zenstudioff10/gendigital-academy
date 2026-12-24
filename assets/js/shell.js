@@ -8,6 +8,7 @@
   G.now = {}; G.site.stats.forEach((n) => { G.now[n.key] = n.value.toLocaleString("en") + n.suffix; });
   const text = (s) => esc(s).replace(/\{(\w+)\}/g, (all, k) => G.now[k] ? `<span data-live="${k}">${G.now[k]}</span>` : all);
   G.esc = text; G.$ = $; G.$$ = $$;
+  try { sessionStorage.setItem("gend-open", "1"); } catch (e) {} /* no loading screen later in the same visit */
   G.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   G.facts = (list) => !list || !list.length ? "" :

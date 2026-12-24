@@ -153,7 +153,8 @@
     const S = G.star || {}, phone = innerWidth < 861, stats = $$(".stat"), lit = { v: 0 };
     root.classList.remove("wait");
     const shine = () => { S.x = 0; S.y = phone ? .02 : -.06; S.rot = 0; S.power = lit.v; };
-    const tl = gsap.timeline({ defaults: { ease: "expo.out" } })
+    const sweep = G.pixels && G.pixels($(".hero h1"));
+    const tl = gsap.timeline({ paused: !!window.GENDopen, defaults: { ease: "expo.out" }, onComplete: () => sweep && sweep() })
       .from(".hero .line > span", { yPercent: 112, duration: 1.05, stagger: .09 }, 0)
       .from(".hero em", { xPercent: -46, opacity: 0, skewX: 16, duration: 1.15, stagger: .09 }, .18)
       .from(".glass-folder", { opacity: 0, scale: .6, rotation: -24, duration: 1.4 }, .3)
@@ -171,7 +172,7 @@
           onComplete: () => { delete b.dataset.busy; b.textContent = G.now[key]; } }, at + .3);
       if (i) tl.to(stats.slice(0, i), { rotation: (k) => (k % 2 ? -1 : 1) * 1.1, duration: .06, ease: "none" }, at + .41).to(stats.slice(0, i), { rotation: 0, duration: .5, ease: "elastic.out(1, .4)" }, at + .47);
     });
-    if (scrollY > 40) tl.progress(1);
+    if (scrollY > 40) tl.progress(1); else if (window.GENDopen) window.GENDopen.then(() => tl.play());
     gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub(".hero") })
       .fromTo(".bar i", { scaleX: .06 }, { scaleX: 1, duration: .72, stagger: .07 }, 0)
       .to(".hero-text > :not(svg)", { opacity: 0, duration: .34, stagger: .05 }, .06)
