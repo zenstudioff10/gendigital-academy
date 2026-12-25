@@ -45,7 +45,7 @@ A click on any project opens it on top of the page (`assets/js/project.js`). The
 Opening screens that hide what comes next (Home, Impact, Partner) show "Scroll down" at the foot of the screen. In the sections that stay still while the page scrolls, "Keep scrolling" appears when someone stops for about two seconds. A click moves the page on. The words, the wait and the places are in `assets/js/shell.js`, the look is `.cue` in `assets/css/site.css`.
 
 ### Loading screen and slogan pixels
-The loading screen (`assets/js/load.js`) shows every time someone enters the site, on whichever page they open first, and after a reload. Moving between pages inside the site, and Back or Forward, does not show it again. It follows what has really loaded, never waits longer than about six seconds, and a click or a key skips it. Visitors who ask for reduced motion never see it. To change the word or the timing, edit `WORD`, `SHORTEST` and `LIMIT` at the top of the file. To remove it from a page, delete the `load.js` line from that page.
+The loading screen (`assets/js/load.js`) shows every time someone enters the site, on whichever page they open first, and after a reload. Moving between pages inside the site, and Back or Forward, does not show it again. It follows what has really loaded, is always gone within six seconds, the closing animation included, and a click or a key skips it. Visitors who ask for reduced motion never see it. To change the word or the timing, edit `WORD`, `SHORTEST` (seconds to fill the word at best) and `LIMIT` (the longest the whole screen may stay) at the top of the file. To remove it from a page, delete the `load.js` line from that page.
 
 The slogan breaks into pixels under the cursor (`assets/js/pixels.js`). It reads the headline from the page, so changing the slogan in `index.html` is enough. `SIZE`, `REACH`, `HOLD` and `THROW` at the top set how big the squares are, how wide the trail is, how long it stays and how far loose squares fly.
 
@@ -95,7 +95,7 @@ Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save 
 To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit. A result marked `kit: true` in `content/partners.js` is printed in the PDF only, because Home already opens with it.
 
 ### After changing a CSS or JS file
-Browsers keep files for about ten minutes. The pages load them with `?v=10` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
+Browsers keep files for about ten minutes. The pages load them with `?v=11` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.

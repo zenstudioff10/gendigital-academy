@@ -2,9 +2,10 @@
    Moving from page to page inside the site, and Back or Forward, never shows it.
    The word is the progress bar: it starts as large squares and sharpens from left to right
    as fonts, scripts and the first photos arrive. Then the screen breaks up into squares.
-   A click or a key skips it. Reduced motion never sees it. Nothing here waits longer than LIMIT. */
+   A click or a key skips it. Reduced motion never sees it. The whole screen, with
+   the way it breaks up at the end, is gone LIMIT seconds after it appears, ready or not. */
 (function () {
-  const WORD = "GENDIGITAL", SHORTEST = 1.7, LIMIT = 6;
+  const WORD = "GENDIGITAL", SHORTEST = 1.7, LIMIT = 6, LEAVE = 1, born = performance.now();
   const how = (performance.getEntriesByType("navigation")[0] || {}).type;
   let inside = document.referrer.startsWith(location.origin + "/") && how !== "reload";
   try { inside = inside || (!!sessionStorage.getItem("gend-inside") && how !== "reload"); sessionStorage.removeItem("gend-inside"); } catch (e) {}
@@ -59,12 +60,17 @@
     });
   }
 
-  let p = 0, last = 0, spent = 0, born = performance.now(), out = -1, told = false;
+  let p = 0, last = 0, out = -1, told = false, over = false;
+  const show = () => { if (!told) { told = true; open(); } };
+  const done = () => { if (over) return; over = true; show(); box.remove(); removeEventListener("keydown", leave); removeEventListener("resize", size); };
+  setTimeout(done, LIMIT * 1000 - (performance.now() - born));
   function frame(now) {
-    const dt = last ? Math.min(.25, (now - last) / 1000) : 0; last = now; spent = (now - born) / 1000; /* real time, so a slow computer never waits longer */
+    if (over) return;
+    const dt = last ? Math.min(.25, (now - last) / 1000) : 0; last = now;
+    const left = LIMIT - LEAVE - (now - born) / 1000; /* real time left to fill the word, so a slow computer never waits longer */
     if (out < 0) {
-      const goal = skip || spent > LIMIT ? 1 : Math.min(1, ready + .001);
-      p = Math.min(goal, p + dt / (skip ? .25 : SHORTEST)); label.textContent = Math.round(p * 100) + "%";
+      const hurry = left < 1, goal = skip || hurry ? 1 : Math.min(1, ready + .001);
+      p = Math.min(goal, p + Math.max(dt / (skip ? .25 : SHORTEST), hurry ? (1 - p) * dt / Math.max(left, dt, .001) : 0)); if (left <= 0) p = 1; label.textContent = Math.round(p * 100) + "%";
       if (p >= 1) { out = 0; box.classList.add("out"); }
     } else out += dt;
     if (font && !mips) draw();
@@ -83,8 +89,8 @@
         c.drawImage(mips[lv], i * z, (j - top) * z, z, z, i * C, j * C, C, C);
       }
     }
-    if (out > .2 && !told) { told = true; open(); }
-    if (out > .98) { box.remove(); removeEventListener("keydown", leave); removeEventListener("resize", size); return; }
+    if (out > .2) show();
+    if (out > .98) return done();
     requestAnimationFrame(frame);
   }
   size(); addEventListener("resize", size); requestAnimationFrame(frame);
