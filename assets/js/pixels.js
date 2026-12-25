@@ -91,10 +91,18 @@
     const away = () => stale || scrollY > innerHeight * .045;
     function stop() { on = false; at = ghost = null; heat.fill(0); vx.fill(0); vy.fill(0); h.classList.remove("pix-on"); c.clearRect(0, 0, cv.width, cv.height); }
 
+    /* The letters are copied once and then reused, so never copy them while they are still moving:
+       during the opening, or while the lines slide back after a scroll. */
+    const parts = [...h.querySelectorAll("*")].filter((n) => n !== cv);
+    const settled = () => parts.every((n) => {
+      const t = getComputedStyle(n).transform; if (t === "none") return true;
+      const m = new DOMMatrixReadOnly(t); return Math.abs(m.e) + Math.abs(m.f) < .4 && Math.abs(m.b) + Math.abs(m.c) < .004;
+    });
+
     const hero = h.closest("section");
     const spot = (e) => { const b = h.getBoundingClientRect(); return { x: (e.clientX - b.left) * D + pad, y: (e.clientY - b.top) * D + pad }; };
     const touch = (e) => {
-      if (scrollY > innerHeight * .045) return; if (stale) build();
+      if (scrollY > innerHeight * .045 || (!on && !settled())) return; if (stale) build();
       const p = spot(e), m = pad * .5;
       if (p.x < m || p.y < m || p.x > cv.width - m || p.y > cv.height - m) { if (!ghost) at = null; return; }
       if (ghost) { ghost = null; at = null; } used = true; move(p.x, p.y);
@@ -103,10 +111,11 @@
     hero.addEventListener("pointerdown", (e) => { touch(e); if (e.pointerType !== "mouse") setTimeout(() => { at = null; }, 260); }, { passive: true });
     ["pointerleave", "pointerup", "pointercancel"].forEach((n) => hero.addEventListener(n, (e) => { if (n === "pointerleave" || e.pointerType !== "mouse") at = null; }));
     addEventListener("resize", () => { stale = true; });
+    document.fonts.addEventListener("loadingdone", () => { stale = true; });
 
     /* One pass by itself after the opening, so people notice it. On phones a tap does the same. */
     return function sweep() {
-      if (used || scrollY > 10) return; if (stale) build();
+      if (used || scrollY > 10 || !settled()) return; if (stale) build();
       const t0 = performance.now(), T = 1250;
       ghost = (now) => { const t = Math.min(1, (now - t0) / T), e = t * t * (3 - 2 * t); move(cv.width * (-.04 + 1.08 * e), cv.height * (.5 + .27 * Math.sin(e * 7.2 - 1.5))); if (t === 1) { ghost = null; at = null; } };
       ghost(t0);
