@@ -52,6 +52,31 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { toggle(false); burger.focus(); } });
   matchMedia("(min-width: 861px)").addEventListener("change", () => toggle(false));
 
+  /* "Scroll down": on every opening screen that hides what comes next, and again when someone
+     stops for a moment inside a section that stays still while the page scrolls. */
+  const cue = document.createElement("button"), first = $("main > section");
+  cue.className = "cue"; cue.type = "button"; cue.tabIndex = -1; cue.setAttribute("aria-hidden", "true");
+  cue.innerHTML = `<span></span><svg viewBox="0 0 5 5" width="22" height="22">${[[2, 0], [2, 1], [0, 2], [2, 2], [4, 2], [1, 3], [2, 3], [3, 3], [2, 4]].map(([x, y]) => `<rect x="${x + .06}" y="${y + .06}" width=".88" height=".88" style="--i:${y}"/>`).join("")}</svg>`;
+  document.body.append(cue);
+  let pause, spot = null;
+  const atTop = () => scrollY < 12;
+  const held = () => $$("main > section").find((el) => { const b = el.getBoundingClientRect(), stage = $("[class$=-stage]", el); return stage && b.top <= 1 && b.bottom > innerHeight * 1.2 && getComputedStyle(stage).position === "sticky"; });
+  const point = () => {
+    spot = atTop() ? (first.offsetHeight > innerHeight * .85 ? first : null) : held();
+    if (!spot) return cue.classList.remove("on");
+    const side = spot.matches(".bangs, .map-track");
+    cue.firstChild.textContent = spot === first ? "Scroll down" : side && innerWidth < 861 ? "Scroll" : "Keep scrolling";
+    cue.classList.toggle("side", side); cue.classList.toggle("dark", /^(pale|mist)$/.test(spot.dataset.sky)); cue.classList.add("on");
+  };
+  const later = () => { clearTimeout(pause); if (!atTop()) cue.classList.remove("on"); pause = setTimeout(point, atTop() ? 300 : 2200); };
+  cue.onclick = () => {
+    if (!spot) return;
+    const y = spot === first ? scrollY + first.getBoundingClientRect().bottom : scrollY + innerHeight * .9;
+    G.lenis ? G.lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: G.still ? "auto" : "smooth" });
+  };
+  const ready = () => { pause = setTimeout(point, G.still ? 0 : 1900); addEventListener("scroll", later, { passive: true }); addEventListener("resize", later); };
+  window.GENDopen ? window.GENDopen.then(ready) : ready();
+
   /* The footer closes every page with the same invitation, so pages do not repeat it. */
   $("[data-foot]").innerHTML =
     `${here === ask.url ? "" : `<div class="foot-ask"><h2>Reach <em>out</em></h2><a class="button" href="${ask.url}">${esc(ask.label)}</a></div>`}
