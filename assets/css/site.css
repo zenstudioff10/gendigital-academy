@@ -216,7 +216,8 @@ section, footer { position: relative; }
 .hero .actions { justify-content: center; margin-top: clamp(.9rem, 2.2svh, 1.5rem); }
 .glass-folder { position: absolute; z-index: -1; width: min(19vw, 29svh); left: calc(50% + min(18vw, 27svh)); top: clamp(5.6rem, 11.5svh, 8rem); rotate: 7deg; overflow: visible; will-change: transform; filter: drop-shadow(0 26px 40px rgb(14 58 120 / .35)); }
 
-.motion .disc-photo { will-change: transform; } /* paint the blue photo once, then only move it */
+/* Paint these once, then only move them: repainting them on every frame makes scrolling lag. */
+.motion .disc-photo, .motion .hero h1 .line { will-change: transform; }
 
 /* Slogan pixels: assets/js/pixels.js */
 .hero h1 { position: relative; }
