@@ -18,14 +18,14 @@
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   /* Four colours per sky from resting to brightest, then how strong the light gets. */
   const skies = {
-    /* Deep, strong blues from the brand presentation. The light stops short of white. */
-    dawn:  ["#0a1322", "#155086", "#438dc8", "#c3dcf2", .7],
-    night: ["#080d18", "#14416d", "#4f94cc", "#c9def4", .76],
-    slate: ["#0a1016", "#194d74", "#5f9ac6", "#d3e3f2", .76],
-    royal: ["#050a26", "#0c3796", "#3f7fe6", "#c6dbfc", .78],
-    deep:  ["#0d1a30", "#1b558f", "#4f98d2", "#b9d8f2", .64],
-    pale:  ["#f6f9fd", "#e2edf9", "#abd0f0", "#6aaee2", .74],
-    mist:  ["#eef3f9", "#cfdeee", "#97badb", "#5b94c6", .8]
+    /* The guideline's five colours: charcoal, teal, steel, mist, white. Each sky leans on a different one. */
+    dawn:  ["#111921", "#1f5070", "#6c98b8", "#dfe8f2", .74],
+    night: ["#10141a", "#1a4059", "#6590b0", "#d6e1ec", .78],
+    slate: ["#101922", "#194766", "#719cbc", "#e4ebf4", .8],
+    royal: ["#12171e", "#1f4f6f", "#5f8cad", "#cddaea", .84],
+    deep:  ["#152432", "#235573", "#6b97b7", "#c6d5e5", .68],
+    pale:  ["#f6f8fb", "#e3eaf2", "#b7cadc", "#83a9c5", .74],
+    mist:  ["#eef2f6", "#d2dde9", "#a3bacf", "#719cbc", .8]
   };
   for (const k in skies) skies[k] = skies[k].map((v) => typeof v === "string" ? hex(v) : v);
   const shapes = ["open", "edge", "tiles", "doors", "sunrise", "disc", "folds", "glow", "flow"];
@@ -130,7 +130,7 @@
     if(e<.999) B=ramp(b0,b1,b2,b3,field(bg,uv,p,w));
     vec3 c=mix(B,A,e);
     /* dark meets light through blue, never through grey */
-    if(e>.001&&e<.999) c=mix(c,vec3(.21,.49,.76),pow(4.*e*(1.-e),1.4)*min(.86,abs(dot(A-B,vec3(.36)))));
+    if(e>.001&&e<.999) c=mix(c,vec3(.31,.49,.62),pow(4.*e*(1.-e),1.4)*min(.86,abs(dot(A-B,vec3(.36)))));
     gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.);
   }`;
   const make = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };

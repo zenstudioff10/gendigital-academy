@@ -11,7 +11,7 @@
   function sheet(edge, body, halo, depth) {
     const s = document.createElement("canvas"); s.width = 1; s.height = Math.max(2, Math.round(halo + depth));
     const x = s.getContext("2d"), g = x.createLinearGradient(0, 0, 0, s.height), at = halo / (halo + depth);
-    [[0, body, 0], [at * .7, body, .1], [at * .97, body, .45], [at, edge, 1], [at + (1 - at) * .1, body, .95], [at + (1 - at) * .42, "16 62 165", .85], [1, "8 26 84", 0]]
+    [[0, body, 0], [at * .7, body, .1], [at * .97, body, .45], [at, edge, 1], [at + (1 - at) * .1, body, .95], [at + (1 - at) * .42, "30 75 106", .85], [1, "19 33 46", 0]]
       .forEach(([p, colour, a]) => g.addColorStop(p, `rgb(${colour} / ${a})`));
     x.fillStyle = g; x.fillRect(0, 0, 1, s.height); return { s, halo };
   }
@@ -20,9 +20,9 @@
     cv.width = Math.round(W * q); cv.height = Math.round(H * q);
     const h = cv.height;
     sheets = [
-      Object.assign(sheet("58 112 215", "30 84 195", h * .16, h * .5), { y: .24, a: .1, f: 4.6, v: .16, o: .6, k: 1.3 }),
-      Object.assign(sheet("112 164 240", "48 112 224", h * .16, h * .52), { y: .34, a: .085, f: 5.4, v: -.2, o: 2.4, k: 1.7 }),
-      Object.assign(sheet("186 212 250", "66 132 238", h * .16, h * .44), { y: .45, a: .07, f: 3.7, v: .24, o: 4.4, k: 2.2 })
+      Object.assign(sheet("78 120 152", "53 95 127", h * .16, h * .5), { y: .24, a: .1, f: 4.6, v: .16, o: .6, k: 1.3 }),
+      Object.assign(sheet("131 167 196", "79 121 153", h * .16, h * .52), { y: .34, a: .085, f: 5.4, v: -.2, o: 2.4, k: 1.7 }),
+      Object.assign(sheet("198 211 227", "96 139 171", h * .16, h * .44), { y: .45, a: .07, f: 3.7, v: .24, o: 4.4, k: 2.2 })
     ];
   }
   function draw(t) {

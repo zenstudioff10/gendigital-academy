@@ -32,9 +32,9 @@
   box.addEventListener("pointerdown", leave); addEventListener("keydown", leave);
 
   const hash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
-  const RAMP = [[10, 19, 34], [21, 80, 134], [67, 141, 200], [195, 220, 242]];
+  const RAMP = [[17, 25, 33], [31, 80, 112], [108, 152, 184], [223, 232, 242]];
   const shade = (v) => { v = Math.max(0, Math.min(2.999, v * 3)); const i = v | 0, f = v - i; return `rgb(${RAMP[i].map((a, k) => Math.round(a + (RAMP[i + 1][k] - a) * f))})`; };
-  const INK = ["#fff", "#fff", "#f2f8ff", "#d3e6f8", "#a9cee9", "#7fb0e0"];
+  const INK = ["#fff", "#fff", "#f5f8fa", "#dde4ee", "#bbcbde", "#91afca"];
   let W, H, D, C, nx, ny, mips, top, rows, far;
 
   function size() {
@@ -82,7 +82,7 @@
       const go = out < 0 ? -1 : out - (u * .42 + Math.abs(v - .5) * .16 + r * .26);
       if (go > .1) continue;
       const rim = Math.max(0, Math.hypot((u - .22) * .95, (v - .5) * 1.2) - .5) * 1.9;
-      c.fillStyle = go > 0 ? (r > .5 ? "#a9cee9" : "#5798ca") : shade(rim * (.3 + .7 * p) + (hash(i * 9 + j, tick + (i * 7 + j) % 6) - .5) * .05);
+      c.fillStyle = go > 0 ? (r > .5 ? "#bbcbde" : "#6c97b7") : shade(rim * (.3 + .7 * p) + (hash(i * 9 + j, tick + (i * 7 + j) % 6) - .5) * .05);
       c.fillRect(i * C, j * C, C, C);
       if (mips && go <= 0 && j >= top && j < top + rows) {
         const lv = Math.max(0, Math.min(far, Math.floor(far + 1.4 - (p * 1.75 - u * .75) * (far + 1.4) + (r - .5) * .9))), z = C >> lv;

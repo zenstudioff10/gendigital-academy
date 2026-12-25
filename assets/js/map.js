@@ -47,7 +47,7 @@
     /* Never more than about 2.4 million pixels, so very large screens stay smooth. */
     const size = () => { W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H || 1))); cv.width = W * dpr; cv.height = H * dpr; };
     /* Light on whatever the sky is doing behind it, so land never turns darker than the sea. */
-    const shade = [.22, .4, .6, .78].map((a) => `rgba(120,190,240,${a})`).concat("#a9cee9", "#ffffff"), FAR = "rgba(150,195,235,.13)";
+    const shade = [.22, .4, .6, .78].map((a) => `rgba(162,185,210,${a})`).concat("#bbcbde", "#ffffff"), FAR = "rgba(173,192,215,.13)";
 
     function draw(t) {
       if (!W) size();
@@ -83,7 +83,7 @@
       paint(far, FAR); layers.forEach((l, i) => paint(l, shade[i]));
 
       /* route */
-      ctx.lineCap = "round"; ctx.lineWidth = phone ? 1.6 : 2.2; ctx.strokeStyle = "#dfe9f3";
+      ctx.lineCap = "round"; ctx.lineWidth = phone ? 1.6 : 2.2; ctx.strokeStyle = "#e2e8f1";
       for (let i = 0; i < stops.length - 1; i++) {
         const k = Math.max(0, Math.min(1, cam.leg - i)); if (!k) continue;
         const a = stops[i], b = stops[i + 1], hop = Math.min(1.6, .06 + Math.hypot(a.lon - b.lon, a.lat - b.lat) * .1);
@@ -98,7 +98,7 @@
         const on = p.stop === cam.active ? cam.glow : 0, seen = cam.active < 0 ? .75 : Math.max(on, p.stop <= cam.leg + .01 ? .45 : .2), u = cam.d / 3.3;
         const a = pro(wx(p.lon), wz(p.lat), 0), top = pro(wx(p.lon), wz(p.lat), ((p.main ? .24 : .12) + on * (p.main ? .62 : .1)) * u), w = p.main ? 3 + on * 3 : 2.4;
         const g = ctx.createLinearGradient(0, a[1], 0, top[1]);
-        g.addColorStop(0, `rgba(255,255,255,${seen})`); g.addColorStop(1, "rgba(120,180,226,0)");
+        g.addColorStop(0, `rgba(255,255,255,${seen})`); g.addColorStop(1, "rgba(148,177,204,0)");
         ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a[0] - w * .8, a[1]); ctx.lineTo(top[0] - w * 1.9, top[1]); ctx.lineTo(top[0] + w * 1.9, top[1]); ctx.lineTo(a[0] + w * .8, a[1]); ctx.fill();
         ctx.fillStyle = "#fff"; ctx.fillRect(a[0] - w, a[1] - w * s, w * 2, w * 2 * s);
         const fs = phone ? (p.main ? 12 : 11) : p.main ? 17 : 14; ctx.font = `600 ${fs}px Heading, sans-serif`;

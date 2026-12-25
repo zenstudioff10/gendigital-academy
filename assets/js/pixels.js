@@ -6,7 +6,7 @@
    THROW = how far loose squares fly. */
 (function () {
   const G = window.GEND, SIZE = 1, REACH = .5, HOLD = 1.1, THROW = 1;
-  const TINTS = ["#fff", "#fff", "#cfe5f8", "#a9cee9", "#7fa6f0", "#0b4a9f"];
+  const TINTS = ["#fff", "#fff", "#dbe3ed", "#bbcbde", "#89aac6", "#255170"];
   /* The order in which squares let go: an even dot pattern instead of random noise. */
   const DOTS = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + .5) / 16);
   const hash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
