@@ -2,7 +2,7 @@
    "Mood Board" pages of the brand presentation. Every section chooses two things:
 
      data-sky    the colours:  dawn | night | slate | royal | deep | pale | mist
-     data-shape  the gradient: glow | open | edge | tiles | doors | sunrise | disc | folds
+     data-shape  the gradient: glow | open | edge | tiles | doors | sunrise | disc | folds | flow
 
    The light builds up while a section is scrolled through, and two sections melt
    into each other exactly where they meet. Leave data-shape out to get "edge". */
@@ -28,7 +28,7 @@
     mist:  ["#eef3f9", "#cfdeee", "#97badb", "#5b94c6", .8]
   };
   for (const k in skies) skies[k] = skies[k].map((v) => typeof v === "string" ? hex(v) : v);
-  const shapes = ["open", "edge", "tiles", "doors", "sunrise", "disc", "folds", "glow"];
+  const shapes = ["open", "edge", "tiles", "doors", "sunrise", "disc", "folds", "glow", "flow"];
 
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision highp float;
@@ -82,6 +82,19 @@
       v=s*ring*(.55+.45*sin(l*420.)*.12+.2*l)*(.35+.65*k);
       v+=mix(.85,.5,tall)*smoothstep(.166,.155,l)*smoothstep(.03,.04,l)*(.35+.65*k);
       v+=.34*k*exp(-pow(max(l-R0,0.)*3.2,2.))*step(R0,l);
+    } else if(g.x>7.5){ /* flow: the Team page. Five sheets of light run side by side, twist and cross, each with one
+         clear edge and a long soft fall. They stream over the title towards the top right. */
+      float an=mix(.34,.95,tall), t=T*.2+Y*1.6, rim=0.; vec2 c=vec2(cos(an),sin(an)), o=p-mix(vec2(.1,.13+Y*.35),vec2(.02,.2+Y*.3),tall);
+      float along=dot(o,c), off=dot(o,vec2(-c.y,c.x))+(w-.5)*.16, dark=1.;
+      for(int i=0;i<5;i++){ float f=float(i);
+        float line=.13*sin(along*2.1-t+f*.5)+.05*sin(along*4.3+t*.8+f*1.1)+(f-2.)*(.055+.075*sin(along*1.5+t*.55+.6));
+        float d=line-off, soft=.012+.075*pow(.5+.5*sin(along*2.4+f*2.1-t*.6),2.);
+        float lit=.26+.6*pow(.5+.5*sin(along*2.6-t*1.5+f*1.35),2.);
+        dark*=1.-lit*smoothstep(-soft,soft,d)*exp(-max(d,0.)*mix(7.5,3.6,fract(f*.37)));
+        float e=(d-soft*.9)/(.03+soft*1.1); rim+=pow(lit,2.6)*exp(-e*e); }
+      v=((1.-dark)*.95+rim*.62)*(.66+.5*k)*mix(smoothstep(-.95,.35,p.x+.35*p.y),1.,tall);
+      v*=smoothstep(mix(.12,.3,tall),mix(.5,.62,tall),uv.y+.06*(w-.5));
+      float cap=mix(.5,1.,smoothstep(.56,.74,uv.y)*smoothstep(1.,.86,uv.y)); v=cap*(1.-exp(-v*1.25/cap)); /* white words stay readable on it */
     } else if(g.x>6.5){ /* glow: the poster on the "Background Colors" page. White light rests on the left
          edge in two swells, a thinner crescent answers on the right, the middle stays dark for the words. */
       float f=min(1.,asp*.72)*mix(mix(.62,1.,smoothstep(1.35,1.62,asp)),1.,tall), up=Y*.42, sw=w-.5; /* narrower screens, narrower light: it never reaches the words */
