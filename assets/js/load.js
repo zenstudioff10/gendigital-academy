@@ -59,9 +59,9 @@
     });
   }
 
-  let p = 0, last = 0, spent = 0, out = -1, told = false;
+  let p = 0, last = 0, spent = 0, born = performance.now(), out = -1, told = false;
   function frame(now) {
-    const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; spent += dt;
+    const dt = last ? Math.min(.25, (now - last) / 1000) : 0; last = now; spent = (now - born) / 1000; /* real time, so a slow computer never waits longer */
     if (out < 0) {
       const goal = skip || spent > LIMIT ? 1 : Math.min(1, ready + .001);
       p = Math.min(goal, p + dt / (skip ? .25 : SHORTEST)); label.textContent = Math.round(p * 100) + "%";
