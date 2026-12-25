@@ -98,7 +98,7 @@ Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save 
 To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit. A result marked `kit: true` in `content/partners.js` is printed in the PDF only, because Home already opens with it.
 
 ### After changing a CSS or JS file
-Browsers keep files for about ten minutes. The pages load them with `?v=14` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
+Browsers keep files for about ten minutes. The pages load them with `?v=15` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.
@@ -110,7 +110,7 @@ All scroll animation is in `assets/js/motion.js`, the moving background and its 
 Each section picks its background in the HTML:
 
 - `data-sky` is the colour: `dawn`, `night`, `slate`, `royal`, `deep` (dark, white text) or `pale`, `mist` (light; add the class `light` too).
-- `data-shape` is the gradient: `open`, `edge` (the default), `tiles`, `doors`, `sunrise`, `disc` or `folds`. It builds up while the section scrolls by.
+- `data-shape` is the gradient: `glow` (the homepage hero, from the "Background Colors" page of the Creative Aid), `open`, `edge` (the default), `tiles`, `doors`, `sunrise`, `disc` or `folds`. It builds up while the section scrolls by.
 - `data-light` turns the light down, from 1 to 0, where text needs a calmer background.
 
 Libraries: GSAP (standard no-charge licence) and Lenis (MIT), both stored in `assets/js/vendor/`.

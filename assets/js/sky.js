@@ -2,7 +2,7 @@
    "Mood Board" pages of the brand presentation. Every section chooses two things:
 
      data-sky    the colours:  dawn | night | slate | royal | deep | pale | mist
-     data-shape  the gradient: open | edge | tiles | doors | sunrise | disc | folds
+     data-shape  the gradient: glow | open | edge | tiles | doors | sunrise | disc | folds
 
    The light builds up while a section is scrolled through, and two sections melt
    into each other exactly where they meet. Leave data-shape out to get "edge". */
@@ -19,20 +19,21 @@
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   /* Four colours per sky from resting to brightest, then how strong the light gets. */
   const skies = {
-    dawn:  ["#1a2338", "#1d5b95", "#3f8bc8", "#94c5ea", 1],
-    night: ["#080d18", "#14416d", "#5798ca", "#dce8f7", .86],
-    slate: ["#0a1016", "#194766", "#719cbc", "#e8eff7", .9],
-    royal: ["#050a26", "#0c3796", "#3f7fe6", "#dbe9ff", .92],
-    deep:  ["#0d1a30", "#1b558f", "#4f98d2", "#c4def5", .66],
+    /* Deep, strong blues from the brand presentation. The light stops short of white. */
+    dawn:  ["#0a1322", "#155086", "#438dc8", "#c3dcf2", .7],
+    night: ["#080d18", "#14416d", "#4f94cc", "#c9def4", .76],
+    slate: ["#0a1016", "#194d74", "#5f9ac6", "#d3e3f2", .76],
+    royal: ["#050a26", "#0c3796", "#3f7fe6", "#c6dbfc", .78],
+    deep:  ["#0d1a30", "#1b558f", "#4f98d2", "#b9d8f2", .64],
     pale:  ["#f6f9fd", "#e2edf9", "#abd0f0", "#6aaee2", .74],
     mist:  ["#eef3f9", "#cfdeee", "#97badb", "#5b94c6", .8]
   };
   for (const k in skies) skies[k] = skies[k].map((v) => typeof v === "string" ? hex(v) : v);
-  const shapes = ["open", "edge", "tiles", "doors", "sunrise", "disc", "folds"];
+  const shapes = ["open", "edge", "tiles", "doors", "sunrise", "disc", "folds", "glow"];
 
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision highp float;
-  uniform vec2 R,M; uniform float T,Y,Edge;
+  uniform vec2 R,M; uniform float T,Y,Edge; uniform vec3 Q; /* Q: the headline's half width, its foot, how much to protect it */
   uniform vec3 a0,a1,a2,a3,b0,b1,b2,b3,ag,bg; /* ag, bg: shape, strength, how far the light has built */
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
@@ -80,8 +81,21 @@
       float s=1.25*pow(.5+.5*cos(2.*(an-t)+(w-.5)*1.4),5.)+.6*pow(.5+.5*cos(2.*(an-t)-2.1),14.);
       float ring=smoothstep(R0,R0-.012,l)*smoothstep(.165,.18,l);
       v=s*ring*(.55+.45*sin(l*420.)*.12+.2*l)*(.35+.65*k);
-      v+=.85*smoothstep(.166,.155,l)*smoothstep(.03,.04,l)*(.35+.65*k);
+      v+=mix(.85,.5,tall)*smoothstep(.166,.155,l)*smoothstep(.03,.04,l)*(.35+.65*k);
       v+=.34*k*exp(-pow(max(l-R0,0.)*3.2,2.))*step(R0,l);
+    } else if(g.x>6.5){ /* glow: the poster on the "Background Colors" page. White light rests on the left
+         edge in two swells, a thinner crescent answers on the right, the middle stays dark for the words. */
+      float f=min(1.,asp*.72)*mix(mix(.62,1.,smoothstep(1.35,1.62,asp)),1.,tall), up=Y*.42, sw=w-.5; /* narrower screens, narrower light: it never reaches the words */
+      float l=p.x+.5*asp+sw*.2*f, a=(p.y-.02-up)/.16, b=(p.y+.42-up*1.3)/.24;
+      float x=max(l-f*(.1*exp(-a*a)+(.13+.05*k)*exp(-b*b)-.05),0.)/(.4*f);
+      v=exp(-x*x)*smoothstep(.5,.14,p.y-up*.7);
+      vec2 q=vec2(p.x-.5*asp-.34*f,(p.y+.06-up)*.8);
+      float y=max(length(q)-.34*f+sw*.16*f,0.)/(.32*f);
+      v+=(.7+.2*k)*exp(-y*y)*smoothstep(.47,.18,p.y-up*.7)*(1.-v);
+      v*=mix(1.,.8,tall); /* the folders nearly fill a phone, so the light stays lower there */
+      /* Behind the headline the light never gets brighter than a deep blue, so white words stay readable. */
+      float calm=smoothstep(.34,.02,length(max(vec2(abs(p.x)-Q.x+.1,Q.y+.12-p.y),0.)))*Q.z;
+      v=mix(v,.42*(1.-exp(-v/.42)),calm);
     } else { /* folds: a curtain of light, fine threads under one long curve, rising */
       float x=p.x+.1*(w-.5);
       float top=-.62+.86*k+.15*sin(x*2.3+Y*1.5+T*.08)+.07*sin(x*5.1-Y*2.+T*.05)+.16*x*k;
@@ -89,7 +103,7 @@
       v=d>0.?exp(-d*mix(15.,4.5,thr)):mix(1.,.62,thr)*exp(d*mix(.9,2.6,thr));
       v*=mix(.55,1.,smoothstep(-.7,.6,sin(x*1.7+Y+.6)));
     }
-    return clamp(v*g.y+.05*smoothstep(.25,.8,w),0.,1.);
+    return clamp(min(v,1.)*g.y+.05*smoothstep(.25,.8,w),0.,1.);
   }
   vec3 ramp(vec3 c0,vec3 c1,vec3 c2,vec3 c3,float v){
     float s=v<.34?v/.34:v<.68?(v-.34)/.34:(v-.68)/.32; s=mix(s,smoothstep(0.,1.,s),.3);
@@ -104,7 +118,7 @@
     if(e<.999) B=ramp(b0,b1,b2,b3,field(bg,uv,p,w));
     vec3 c=mix(B,A,e);
     /* dark meets light through blue, never through grey */
-    if(e>.001&&e<.999) c=mix(c,vec3(.19,.51,.80),pow(4.*e*(1.-e),1.4)*min(.86,abs(dot(A-B,vec3(.36)))));
+    if(e>.001&&e<.999) c=mix(c,vec3(.21,.49,.76),pow(4.*e*(1.-e),1.4)*min(.86,abs(dot(A-B,vec3(.36)))));
     gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.);
   }`;
   const make = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -116,9 +130,10 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const at = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const u = {}; ["R", "M", "T", "Y", "Edge", "a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "ag", "bg"].forEach((k) => u[k] = gl.getUniformLocation(prog, k));
+  const u = {}; ["R", "M", "T", "Y", "Edge", "Q", "a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "ag", "bg"].forEach((k) => u[k] = gl.getUniformLocation(prog, k));
 
   let secs = [], W = 1, H = 1, dirty = true, born = G.still ? 1 : 0, start = 0;
+  const words = { w: 0, foot: 9 };
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   function measure() {
     H = innerHeight; W = innerWidth;
@@ -132,6 +147,12 @@
       const b = el.getBoundingClientRect(), top = b.top + scrollY, end = b.bottom + scrollY;
       if (last && last.sky === sky && last.shape === shape && last.light === light) last.end = end; else secs.push({ sky, shape, light, top, end });
     });
+    const lead = G.$(".hero .lead");
+    if (lead) {
+      const h = cv.clientHeight, all = [...G.$$(".hero .line > span"), lead];
+      words.w = Math.max(...all.map((e) => e.offsetWidth)) / 2 / h;
+      words.foot = .5 - (lead.getBoundingClientRect().bottom + scrollY) / h;
+    }
     dirty = true;
     if (cv.isConnected) draw(performance.now() / 1000);
   }
@@ -153,6 +174,7 @@
     else if (i > 0) { edge = 1 - up / cv.clientHeight; A = secs[i - 1]; B = secs[i]; }
     put("a", A); put("b", B);
     gl.uniform2f(u.R, cv.width, cv.height); gl.uniform2f(u.M, mouse.x, mouse.y);
+    gl.uniform3f(u.Q, words.w, words.foot, clamp(1 - y / (H * .4)));
     gl.uniform1f(u.T, t); gl.uniform1f(u.Y, y / H * .5); gl.uniform1f(u.Edge, edge);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -169,6 +191,6 @@
   if (matchMedia("(hover:hover) and (pointer:fine)").matches) addEventListener("pointermove", (e) => { mouse.tx = e.clientX / W - .5; mouse.ty = .5 - e.clientY / H; }, { passive: true });
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; root.classList.add("no-sky"); });
   G.measureSky = measure;
-  addEventListener("load", measure); new ResizeObserver(measure).observe(document.body); addEventListener("resize", measure);
+  addEventListener("load", measure); document.fonts.ready.then(measure); new ResizeObserver(measure).observe(document.body); addEventListener("resize", measure);
   measure(); requestAnimationFrame(frame);
 })();

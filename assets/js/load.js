@@ -32,7 +32,7 @@
   box.addEventListener("pointerdown", leave); addEventListener("keydown", leave);
 
   const hash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
-  const RAMP = [[8, 13, 24], [18, 58, 104], [47, 125, 185], [148, 197, 234]];
+  const RAMP = [[10, 19, 34], [21, 80, 134], [67, 141, 200], [195, 220, 242]];
   const shade = (v) => { v = Math.max(0, Math.min(2.999, v * 3)); const i = v | 0, f = v - i; return `rgb(${RAMP[i].map((a, k) => Math.round(a + (RAMP[i + 1][k] - a) * f))})`; };
   const INK = ["#fff", "#fff", "#f2f8ff", "#d3e6f8", "#a9cee9", "#7fb0e0"];
   let W, H, D, C, nx, ny, mips, top, rows, far;
