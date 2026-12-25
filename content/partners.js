@@ -19,7 +19,7 @@ GEND.logos = [
   { name: "Anak Edukasih",          img: "anak-edukasih.webp", fill: true }
 ];
 
-/* Result steps on the partner page, biggest first. project: the id of a project in work.js.
+/* Results on the partner page, biggest first, four in a row. project: the id of a project in work.js.
    kit: true keeps a result for the PDF only, because the homepage already opens with it. */
 GEND.results = [
   { partner: "Indomobil Finance", number: "4,000+", text: "Students from 208 cities in one 90-minute class, recognised as a MURI national record.", project: "imfi", kit: true },

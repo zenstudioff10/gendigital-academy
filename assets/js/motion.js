@@ -40,7 +40,6 @@
     if ($(".slide")) slides();
     if ($(".hero")) home();
     if ($(".grow")) counter();
-    if ($(".steps")) steps(gsap.matchMedia());
     if ($(".road")) road(gsap.matchMedia());
     if ($(".discs-track")) discs(gsap.matchMedia());
     if ($(".shares")) gsap.fromTo(".share i", { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: ".shares", start: "top 88%", end: "top 40%", scrub: true } });
@@ -130,16 +129,6 @@
     $$(".quote").forEach((q) => gsap.fromTo(q.children, { opacity: 0 }, { opacity: 1, duration: .9, stagger: .1, ease: "power2.out", scrollTrigger: { trigger: q, start: "top 86%", once: true } }));
 
     map(mm);
-  }
-
-  function steps(mm) {
-    /* Partner page: the steps grow out of the floor, smallest first, so the biggest number arrives last */
-    mm.add("(min-width: 861px)", () => {
-      const all = $$(".step"), tl = gsap.timeline({ scrollTrigger: { trigger: ".steps", start: "top 82%", end: "bottom 88%", scrub: true } });
-      all.forEach((el, i) => tl.fromTo(el, { yPercent: 101, clipPath: "inset(0% 0% 101% 0%)" }, { yPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 1 + (all.length - 1 - i) * .1, ease: "power2.out" }, (all.length - 1 - i) * .2));
-      return () => gsap.set(all, { clearProps: "all" });
-    });
-    mm.add("(max-width: 860px)", () => { $$(".step").forEach((el) => gsap.fromTo(el, { y: 90, scale: .94 }, { y: 0, scale: 1, ease: "power1.out", scrollTrigger: { trigger: el, start: "top 100%", end: "top 72%", scrub: true } })); });
   }
 
   /* 1. Opening. The headline is written, then the three folders land on the page one after another,

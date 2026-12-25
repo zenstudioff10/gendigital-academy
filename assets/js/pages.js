@@ -149,8 +149,8 @@
       G.lenis ? G.lenis.scrollTo(form, { offset: -110 }) : form.scrollIntoView({ behavior: G.still ? "auto" : "smooth" });
       $("input:checked", form).focus({ preventScroll: true });
     });
-    $("#results").innerHTML = G.results.filter((r) => !r.kit).map((r, i) =>
-      `<a class="step" style="--i:${i}" href="project.html?id=${r.project}"><b class="tone">${esc(r.number)}</b><div><h3>${esc(r.partner)}</h3><p>${esc(r.text)}</p></div></a>`).join("");
+    $("#results").innerHTML = G.results.filter((r) => !r.kit).map((r) =>
+      `<li class="rise"><h3>${esc(r.partner)}</h3><b>${esc(r.number)}</b><p>${esc(r.text)}</p><a class="textlink" href="project.html?id=${r.project}" aria-label="View project: ${esc(r.partner)}">View project</a></li>`).join("");
     const seen = ask.has("like") && G.work && G.work.find((w) => w.id === ask.get("like"));
     if (seen) { pick("teach"); form.message.value = `We read about "${seen.title}" with ${seen.partner} and would like to plan something similar.\n\n`; }
 
