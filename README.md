@@ -98,7 +98,7 @@ Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save 
 To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit. A result marked `kit: true` in `content/partners.js` is printed in the PDF only, because Home already opens with it.
 
 ### After changing a CSS or JS file
-Browsers keep files for about ten minutes. The pages load them with `?v=12` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
+Browsers keep files for about ten minutes. The pages load them with `?v=13` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.
