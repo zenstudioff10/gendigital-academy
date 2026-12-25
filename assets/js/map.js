@@ -44,7 +44,8 @@
     /* d = how many degrees wide the view is. all = the whole country lights up. */
     const cam = { x: 0, z: 0, d: 50, tilt: 1.12, sx: 0, sy: 0, glow: 0, active: -1, leg: 0, all: 0 };
     const rows = new Map(); let W, H, dpr;
-    const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+    /* Never more than about 2.4 million pixels, so very large screens stay smooth. */
+    const size = () => { W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H || 1))); cv.width = W * dpr; cv.height = H * dpr; };
     /* Light on whatever the sky is doing behind it, so land never turns darker than the sea. */
     const shade = [.22, .4, .6, .78].map((a) => `rgba(120,190,240,${a})`).concat("#a9cee9", "#ffffff"), FAR = "rgba(150,195,235,.13)";
 
@@ -56,7 +57,8 @@
 
       /* The grid: ideal step for this distance, then the finest grid that is at least that dense.
          Squares that belong only to the finer grid grow in, so zooming never jumps. */
-      const ideal = (phone ? 4.6 : 7.6) * cam.d / f, n = Math.ceil(Math.log2(.32 / ideal)), step = .32 / 2 ** n, grow = Math.min(1, Math.max(0, 2 - ideal / step));
+      const ideal = (phone ? 4.6 : 7.6 * Math.max(1, W / 1500)) * cam.d / f, /* same number of squares on every wide screen */
+         n = Math.ceil(Math.log2(.32 / ideal)), step = .32 / 2 ** n, grow = Math.min(1, Math.max(0, 2 - ideal / step));
       const near = stops[cam.active], nx = near ? wx(near.lon) : 0, nz = near ? wz(near.lat) : 0, unit = 3.3 / cam.d;
       const layers = shade.map(() => []), far = [];
       const top = Math.ceil((cam.z + Z0 + cam.d * 1.6) / step), bottom = Math.floor((cam.z + Z0 - cam.d) / step);

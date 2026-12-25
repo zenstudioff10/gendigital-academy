@@ -10,8 +10,7 @@
   const G = window.GEND, root = document.documentElement;
   const cv = document.createElement("canvas");
   cv.id = "sky"; cv.setAttribute("aria-hidden", "true");
-  const grain = document.createElement("div"); grain.className = "grain";
-  document.body.prepend(cv, grain);
+  document.body.prepend(cv);
   const gl = cv.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
   const fail = () => { root.classList.add("no-sky"); cv.remove(); };
   if (!gl) return fail();
@@ -137,7 +136,8 @@
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   function measure() {
     H = innerHeight; W = innerWidth;
-    const q = Math.min(1, devicePixelRatio) * (W < 861 ? .6 : .7);
+    /* Soft light needs few pixels: never more than 800,000, so very large screens stay smooth. */
+    const q = Math.min((W < 861 ? .6 : .7), Math.sqrt(8e5 / (W * cv.clientHeight)));
     const w = Math.round(W * q), h = Math.round(cv.clientHeight * q);
     if (w !== cv.width || h !== cv.height) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
     secs = [];
@@ -178,7 +178,7 @@
     gl.uniform1f(u.T, t); gl.uniform1f(u.Y, y / H * .5); gl.uniform1f(u.Edge, edge);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  let ly = -1, lost = false;
+  let ly = -1, lost = false, drawn = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     if (lost || document.hidden) return;
@@ -186,7 +186,10 @@
     if (G.still) { if (moved || dirty) draw(8); dirty = false; return; }
     if (born < 1) { start = start || now; born = 1 - Math.pow(1 - clamp((now - start) / 2200), 3); }
     mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
-    draw(now / 1000); dirty = false;
+    /* At rest the light only drifts, so half the frames are enough. */
+    const busy = moved || dirty || born < 1 || Math.abs(mouse.tx - mouse.x) + Math.abs(mouse.ty - mouse.y) > .004;
+    if (!busy && now - drawn < 30) return;
+    drawn = now; draw(now / 1000); dirty = false;
   }
   if (matchMedia("(hover:hover) and (pointer:fine)").matches) addEventListener("pointermove", (e) => { mouse.tx = e.clientX / W - .5; mouse.ty = .5 - e.clientY / H; }, { passive: true });
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; root.classList.add("no-sky"); });

@@ -282,7 +282,14 @@
 
     let seen = false; new IntersectionObserver((e) => seen = e[0].isIntersecting).observe($(".map-stage"));
     addEventListener("resize", atlas.size);
-    gsap.ticker.add((t) => { if (seen) atlas.draw(t); });
+    /* While the camera rests only the shimmer moves, so every second frame is enough. */
+    let odd = false, was = "";
+    gsap.ticker.add((t) => {
+      if (!seen) return;
+      const c = atlas.cam, now = [c.x, c.z, c.d, c.sx, c.sy, c.tilt, c.glow, c.leg, c.all].join();
+      odd = !odd; if (now === was && odd) return;
+      was = now; atlas.draw(t);
+    });
   }
 
   function discs(mm) {

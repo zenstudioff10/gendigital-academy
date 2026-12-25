@@ -51,8 +51,6 @@ p { text-wrap: pretty; max-width: 62ch; }
 
 /* ---------- Sky: the moving background ---------- */
 #sky { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -2; display: block; }
-.grain { position: fixed; inset: 0; height: 100lvh; z-index: -1; pointer-events: none; opacity: .3; mix-blend-mode: overlay;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.6 0 0 0 -.8 2.6 0 0 0 -.8 2.6 0 0 0 -.8 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 section, footer { position: relative; }
 .light { color: var(--night); }
@@ -216,7 +214,9 @@ section, footer { position: relative; }
 .hero .line > span, .hero em { display: inline-block; }
 .hero .lead { margin-top: clamp(.9rem, 2.2svh, 1.5rem); max-width: none; }
 .hero .actions { justify-content: center; margin-top: clamp(.9rem, 2.2svh, 1.5rem); }
-.glass-folder { position: absolute; z-index: -1; width: min(19vw, 29svh); left: calc(50% + min(18vw, 27svh)); top: clamp(5.6rem, 11.5svh, 8rem); rotate: 7deg; overflow: visible; filter: drop-shadow(0 26px 40px rgb(14 58 120 / .35)); }
+.glass-folder { position: absolute; z-index: -1; width: min(19vw, 29svh); left: calc(50% + min(18vw, 27svh)); top: clamp(5.6rem, 11.5svh, 8rem); rotate: 7deg; overflow: visible; will-change: transform; filter: drop-shadow(0 26px 40px rgb(14 58 120 / .35)); }
+
+.motion .disc-photo { will-change: transform; } /* paint the blue photo once, then only move it */
 
 /* Slogan pixels: assets/js/pixels.js */
 .hero h1 { position: relative; }
@@ -308,7 +308,7 @@ section, footer { position: relative; }
 .thread { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: visible; }
 .creed { display: grid; grid-template-columns: repeat(12, 1fr); row-gap: clamp(3.5rem, 9vh, 7rem); margin-top: clamp(5rem, 14vh, 10rem); align-items: center; }
 /* The two round photos are the only blue ones: the blue of the presentation, inside three soft rings. */
-.disc-photo { --ring: clamp(.8rem, 1.2vw, 1.25rem); border-radius: 50%; aspect-ratio: 1; background: #b5d8f3; box-shadow: 0 0 0 var(--ring) rgb(171 201 234 / .26), 0 0 0 calc(var(--ring) * 2.2) rgb(171 201 234 / .14), 0 0 0 calc(var(--ring) * 3.5) rgb(171 201 234 / .08); }
+.disc-photo { --ring: clamp(.8rem, 1.2vw, 1.25rem); isolation: isolate; border-radius: 50%; aspect-ratio: 1; background: #b5d8f3; box-shadow: 0 0 0 var(--ring) rgb(171 201 234 / .26), 0 0 0 calc(var(--ring) * 2.2) rgb(171 201 234 / .14), 0 0 0 calc(var(--ring) * 3.5) rgb(171 201 234 / .08); }
 .disc-photo img { filter: grayscale(1) brightness(1.35); mix-blend-mode: multiply; }
 .disc-photo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #0e3b6d; mix-blend-mode: screen; pointer-events: none; }
 .creed-text { text-align: left; }
@@ -772,7 +772,7 @@ textarea { min-height: 8.5rem; resize: vertical; }
 .kit-goal { margin-top: 1.3rem; font-size: .98rem; overflow-wrap: anywhere; }
 @media print {
   @page { size: A4; margin: 12mm 13mm; }
-  #sky, .grain, .head, .foot, .skip, .page-head, #brand { display: none !important; }
+  #sky, .head, .foot, .skip, .page-head, #brand { display: none !important; }
   html, body { background: #fff; color: #101922; }
   body { font-size: 8.6pt; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .kit { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 9mm; }
