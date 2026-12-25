@@ -303,7 +303,8 @@
       const ease = gsap.parseEase("power2.inOut");
       const st = ScrollTrigger.create({ trigger: ".discs-track", start: "top top", end: "bottom bottom", scrub: true, onRefresh: (s) => go(s.progress), onUpdate: (s) => go(s.progress) });
       function go(p) { const q = Math.min(n - 1, Math.max(0, p * (n + .2) - .5)), i = Math.floor(q); place(i + ease(q - i)); }
-      return () => { st.kill(); gsap.set([...v, ...txt], { clearProps: "all" }); };
+      G.spot = (el) => { const i = items.indexOf(el); return i < 0 ? null : st.start + (st.end - st.start) * (i + .5) / (n + .2); }; /* where the page must be for a subject to be in front */
+      return () => { G.spot = null; st.kill(); gsap.set([...v, ...txt], { clearProps: "all" }); };
     });
     mm.add("(max-width: 860px)", () => { $$(".vinyl").forEach((el) => gsap.fromTo(el, { rotation: -50 }, { rotation: 30, ease: "none", scrollTrigger: { trigger: el, scrub: true } })); });
   }

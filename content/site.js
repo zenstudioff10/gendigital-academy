@@ -41,17 +41,29 @@ GEND.site = {
     { key: "class", title: "Reach a community you care about", text: "Children, teenagers, local vendors or young farmers. We have taught all of them, online and in person." }
   ],
 
+  /* The menu. "more" is the list that folds out under a page: the words people see, then the
+     id of the place on that page. Leave "more" out and that page has no list. */
   nav: [
-    { label: "Home",          url: "index.html" },
-    { label: "Work",          url: "work.html" },
-    { label: "Impact",        url: "impact.html" },
-    { label: "What We Teach", url: "teach.html" },
-    { label: "Team",          url: "team.html" },
-    { label: "Media Kit",     url: "media-kit.html" }
+    { label: "Home", url: "index.html", more: [
+      ["Three big moments", "bangs"], ["Who we are", "about"], ["In the press", "press"],
+      ["Who we work with", "logos"], ["Map of our work", "places"]] },
+    { label: "Work", url: "work.html", more: [
+      ["Community engagement", "community"], ["Corporate and NGO partners", "corporate"], ["Service and outreach", "outreach"]] },
+    { label: "Impact", url: "impact.html", more: [
+      ["How we got here", "road"], ["One year, three cities", "year"], ["What students built", "solutions"]] },
+    { label: "What We Teach", url: "teach.html", more: [
+      ["AI and prompting", "ai-and-prompting"], ["Safety and etiquette", "safety-and-etiquette"], ["Coding", "coding"],
+      ["Everyday tools", "everyday-tools"], ["Selling online", "selling-online"], ["Building with AI", "building-with-ai"],
+      ["Free lessons", "videos"]] },
+    { label: "Team", url: "team.html", more: [
+      ["Our founder", "founder"], ["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Yogyakarta", "yogyakarta"]] },
+    { label: "Media Kit", url: "media-kit.html", more: [
+      ["Logos", "brand"], ["Colours", "colours"], ["About us in one paragraph", "wording"]] }
   ],
 
   /* The white button at the end of the menu. */
-  partner: { label: "Partner with us", url: "contact.html" },
+  partner: { label: "Partner with us", url: "contact.html", more: [
+    ["Ways to work together", "ways"], ["What partners made happen", "results"], ["Write to us", "form"]] },
 
   /* Brand colours on the media kit page. Click one there to copy its code. */
   colours: [["Night", "#101922"], ["Deep", "#194766"], ["Steel", "#719CBC"], ["Mist", "#ABBFD6"], ["White", "#FFFFFF"]],

@@ -52,7 +52,7 @@
 
   /* ---- What We Teach ---- */
   on("#videos", (box) => {
-    $("#topics").innerHTML = G.topics.map((t) => `<article class="topic"><div class="vinyl"><img src="${t.img}" alt="" loading="lazy"></div><div class="topic-text"><h2>${esc(t.title)}</h2><p class="lead">${esc(t.text)}</p><small>${esc(t.seen)}</small></div></article>`).join("");
+    $("#topics").innerHTML = G.topics.map((t) => `<article class="topic" id="${esc(t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}"><div class="vinyl"><img src="${t.img}" alt="" loading="lazy"></div><div class="topic-text"><h2>${esc(t.title)}</h2><p class="lead">${esc(t.text)}</p><small>${esc(t.seen)}</small></div></article>`).join("");
     /* One row at a time: a button per video set, then the articles. */
     const bar = $("#sets"), sets = G.videoSets.map((v) => v.title).concat("Articles");
     const show = (i) => {
@@ -96,7 +96,7 @@
       const all = people.map((p) => typeof p === "string" ? { name: p } : p), seen = all.filter((p) => p.img), rest = all.filter((p) => !p.img);
       /* The number of columns that leaves the last row fullest. */
       const cols = [8, 7, 6, 5].map((c) => [((c - seen.length % c) % c) * 2 - c, c]).sort((a, b) => a[0] - b[0])[0][1];
-      return (seen.length ? `<ul class="people ${cls}" style="--cols:${cols}">${seen.map(person).join("")}</ul>` : "") + (rest.length ? `<ul class="names-only ${cls}">${rest.map((p) => `<li>${esc(p.name || "Name to be added")}${p.role ? `<span>${esc(p.role)}</span>` : ""}</li>`).join("")}</ul>` : "");
+      return (seen.length ? `<ul class="people ${cls}" style="--cols:${cols};--lead:${seen.length === 5 ? 5 : 4}">${seen.map(person).join("")}</ul>` : "") + (rest.length ? `<ul class="names-only ${cls}">${rest.map((p) => `<li>${esc(p.name || "Name to be added")}${p.role ? `<span>${esc(p.role)}</span>` : ""}</li>`).join("")}</ul>` : "");
     };
     box.innerHTML = `<figure>${face(f)}</figure><div><blockquote>“Let's build a future where equal access to technology is a reality for all of us, together!”</blockquote><p><strong>${esc(f.name)}</strong>, ${esc(f.role)}</p><p>${f.links.map(([l, u]) => `<a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(" &nbsp; ")}</p></div>`;
     let city = ""; const own = {};
@@ -115,8 +115,8 @@
         <div class="on-dark"><img src="assets/img/gendigital-logo-white.png" width="460" height="176" alt="GenDigital Academy logo in white"><a class="textlink" href="assets/img/gendigital-logo-white.png" download>White logo, PNG</a></div>
         <div class="on-light"><img src="assets/img/gendigital-logo-dark.png" width="460" height="176" alt="GenDigital Academy logo in black"><a class="textlink" href="assets/img/gendigital-logo-dark.png" download>Black logo, PNG</a></div>
       </div>
-      <ul class="colours">${s.colours.map(([n, c]) => `<li><button type="button" data-hex="${c}" style="--c:${c}"${parseInt(c.slice(1, 3), 16) > 100 ? ' class="bright"' : ""}><span>${esc(n)}</span><b>${c}</b></button></li>`).join("")}</ul>
-      <div class="wording"><h2>In <em>one</em> paragraph</h2><div><p id="kit-about">${esc(k.about)}</p><button class="button" type="button" id="kit-copy">Copy this paragraph</button><p class="small">Registered as ${esc(k.legal)}.</p></div></div>
+      <ul class="colours" id="colours">${s.colours.map(([n, c]) => `<li><button type="button" data-hex="${c}" style="--c:${c}"${parseInt(c.slice(1, 3), 16) > 100 ? ' class="bright"' : ""}><span>${esc(n)}</span><b>${c}</b></button></li>`).join("")}</ul>
+      <div class="wording" id="wording"><h2>In <em>one</em> paragraph</h2><div><p id="kit-about">${esc(k.about)}</p><button class="button" type="button" id="kit-copy">Copy this paragraph</button><p class="small">Registered as ${esc(k.legal)}.</p></div></div>
       <p class="status" role="status" id="kit-say"></p>`;
     box.innerHTML = `<header><img src="assets/img/logo.webp" width="460" height="176" alt="GenDigital Academy"><p>${esc(k.legal)}<br>Updated ${esc(k.updated)}</p></header>
       <ul class="kit-numbers">${s.stats.map((n) => `<li><b class="fade" data-live="${n.key}">${G.now[n.key]}</b><span>${esc(n.label)}</span></li>`).join("")}</ul>`

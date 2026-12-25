@@ -41,6 +41,9 @@ Each fact has one home, so nothing is told twice. The closing "Reach out" and th
 ### Project pop-up
 A click on any project opens it on top of the page (`assets/js/project.js`). The address changes to `?project=its-id`, so a partner can be sent straight to it, for example `work.html?project=imfi`. `project.html?id=imfi` still works as a full page.
 
+### Menu lists
+Every page in the menu has a list of its main parts. They are the `more` lines in `nav` and `partner` in `content/site.js`: the words people see, then the id of the place on that page. A subject on What We Teach has its title as id, in small letters with dashes ("Building with AI" is `building-with-ai`), so change both when you rename one. The project types on Work use the names from `workTypes` in `content/work.js`.
+
 ### "Scroll down" cue
 Opening screens that hide what comes next (Home, Impact, Partner) show "Scroll down" at the foot of the screen. In the sections that stay still while the page scrolls, "Keep scrolling" appears when someone stops for about two seconds. A click moves the page on. The words, the wait and the places are in `assets/js/shell.js`, the look is `.cue` in `assets/css/site.css`.
 
@@ -75,7 +78,7 @@ In any content text, write `{learners}`, `{collaborations}` or `{locations}` to 
 ### Add or replace a person
 Save the photo in `assets/img/team/` (upright, 4:5, for example 560 x 700 pixels, face in the upper middle), then set `name`, `role` and `img` in `content/team.js`. Photos show in their own colours.
 
-Division members sit lower in the same file, grouped by city. Someone with a photo is `{ name: "...", role: "...", img: "..." }`; someone without is just `"Name"` and appears in the list of names. Bandung and Yogyakarta are lists for now: add photos the same way and the portraits appear.
+Division members sit lower in the same file, grouped by city. Someone with a photo is `{ name: "...", role: "...", img: "..." }`; someone without is just `"Name"` and appears in the list of names. The Bandung and Yogyakarta portraits come from the teams' own Instagram posts. They are 420 x 420 pixels; replace them with bigger ones the same way when you have them.
 
 If a page looks empty after an edit, a comma or quote is missing in the file you just changed.
 
@@ -95,7 +98,7 @@ Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save 
 To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit. A result marked `kit: true` in `content/partners.js` is printed in the PDF only, because Home already opens with it.
 
 ### After changing a CSS or JS file
-Browsers keep files for about ten minutes. The pages load them with `?v=11` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
+Browsers keep files for about ten minutes. The pages load them with `?v=12` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.

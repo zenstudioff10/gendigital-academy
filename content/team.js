@@ -22,17 +22,17 @@ GEND.team = {
       { name: "Evangelia Karisa",             role: "Co-Head of Social Media", img: "evangelia.webp" }
     ]},
     { city: "Bandung", instagram: "https://www.instagram.com/gendigital.bandung/", note: "The team that built our Bandung chapter in its first year.", people: [
-      { name: "Nathania Daniswara",  role: "President",      img: "" },
-      { name: "Nathaniel Jonathan",  role: "Vice President", img: "" },
-      { name: "Peter Wongsoredjo",   role: "Head of Curriculum", img: "" },
-      { name: "Nadya Revalina",      role: "Head of Growth and Development", img: "" },
-      { name: "Davina Felisiana",    role: "Head of Social Media", img: "" }
+      { name: "Nathania Daniswara",  role: "President",      img: "nathania-daniswara.webp" },
+      { name: "Nathaniel Jonathan",  role: "Vice President", img: "nathaniel-jonathan.webp" },
+      { name: "Peter Wongsoredjo",   role: "Head of Curriculum", img: "peter-wongsoredjo.webp" },
+      { name: "Nadya Revalina",      role: "Head of Growth and Development", img: "nadya-revalina.webp" },
+      { name: "Davina Felisiana",    role: "Head of Social Media", img: "davina-felisiana.webp" }
     ]},
     { city: "Yogyakarta", instagram: "https://www.instagram.com/gendigital.yogyakarta/", people: [
-      { name: "Polar Osaka",         role: "President",      img: "" },
-      { name: "Alia Hafida R.",      role: "Head of Curriculum", img: "" },
-      { name: "Eva Nur Safitri",     role: "Head of Growth and Development", img: "" },
-      { name: "Charolin Louisa A.",  role: "Head of Social Media", img: "" },
+      { name: "Polar Osaka",         role: "President",      img: "polar-osaka.webp" },
+      { name: "Alia Hafida R.",      role: "Head of Curriculum", img: "alia-hafida.webp" },
+      { name: "Eva Nur Safitri",     role: "Head of Growth and Development", img: "eva-nur-safitri.webp" },
+      { name: "Charolin Louisa A.",  role: "Head of Social Media", img: "charolin-louisa.webp" },
       { name: "Muh. Jendra",         role: "Head of Design", img: "" }
     ]}
   ],
