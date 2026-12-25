@@ -101,7 +101,8 @@
     box.innerHTML = `<figure>${face(f)}</figure><div><blockquote>“Let's build a future where equal access to technology is a reality for all of us, together!”</blockquote><p><strong>${esc(f.name)}</strong>, ${esc(f.role)}</p><p>${f.links.map(([l, u]) => `<a class="textlink" href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(" &nbsp; ")}</p></div>`;
     let city = ""; const own = {};
     T.divisions.forEach((d) => { city = d.city || city; (own[city] = own[city] || []).push(d); });
-    $("#cities").innerHTML = T.chapters.map((c) => `<a class="button" href="#${esc(c.city.toLowerCase())}">${esc(c.city)}</a>`).join("");
+    const size = (c) => c.people.length + (own[c.city] || []).reduce((n, d) => n + d.people.length, 0);
+    $("#cities").innerHTML = T.chapters.map((c) => `<a href="#${esc(c.city.toLowerCase())}" data-city="${esc(c.city)}"><b>${esc(c.city)}</b><span>${size(c)} people</span></a>`).join("");
     $("#team").innerHTML = T.chapters.map((c) => `<div class="city" id="${esc(c.city.toLowerCase())}"><div class="people-head"><h2>${esc(c.city)}</h2>${c.instagram ? `<a class="textlink" href="${c.instagram}" target="_blank" rel="noopener">${esc(c.city)} on Instagram</a>` : ""}</div>${c.note ? `<p class="people-note">${esc(c.note)}</p>` : ""}${group(c.people, "lead-row")}
       ${(own[c.city] || []).map((d) => `<div class="division"><h3>${esc(d.name)}</h3>${group(d.people, "small")}</div>`).join("")}</div>`).join("");
   });

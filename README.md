@@ -76,7 +76,7 @@ In any content text, write `{learners}`, `{collaborations}` or `{locations}` to 
 5. On the Work page the first two projects of each group get the large cards. Order them by importance.
 
 ### Add or replace a person
-Save the photo in `assets/img/team/` (upright, 4:5, for example 560 x 700 pixels, face in the upper middle), then set `name`, `role` and `img` in `content/team.js`. Photos show in their own colours.
+Save the photo in `assets/img/team/` (upright, 4:5, for example 560 x 700 pixels, face in the upper middle), then set `name`, `role` and `img` in `content/team.js`. Photos show in their own colours. The wall of faces at the top of the Team page (`assets/js/wall.js`) picks up everyone with a photo by itself, and the number of people under each city is counted from the same file.
 
 Division members sit lower in the same file, grouped by city. Someone with a photo is `{ name: "...", role: "...", img: "..." }`; someone without is just `"Name"` and appears in the list of names. The Bandung and Yogyakarta portraits come from the teams' own Instagram posts. They are 420 x 420 pixels; replace them with bigger ones the same way when you have them.
 
@@ -98,7 +98,7 @@ Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save 
 To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit. A result marked `kit: true` in `content/partners.js` is printed in the PDF only, because Home already opens with it.
 
 ### After changing a CSS or JS file
-Browsers keep files for about ten minutes. The pages load them with `?v=17` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
+Browsers keep files for about ten minutes. The pages load them with `?v=18` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.
