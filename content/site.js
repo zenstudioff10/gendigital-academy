@@ -17,20 +17,34 @@ GEND.site = {
     { name: "YouTube",   url: "https://www.youtube.com/channel/UCyV_4BVnfFVGvsptAQPwxJg" }
   ],
 
-  /* Media kit. "about" shows on the page; everything together is what "Save as PDF" prints.
-     {learners} in a text shows the live number. Update "updated" whenever a number changes. */
+  /* Media kit. "file" is the official PDF people download, "about" is the paragraph they can copy.
+     "pages" are the pages of that PDF, in order: the title in the list, then what the page says
+     for people who cannot see it. The pictures are assets/img/kit/01.webp, 02.webp and so on.
+     README.md explains how to swap in a new edition. {learners} shows the live number. */
   kit: {
     legal: "Yayasan Gerakan Generasi Digital",
-    updated: "December 2026",
-    about: "GenDigital Academy is a digital literacy organisation run by students in Jakarta, Bandung and Yogyakarta. Since November 2018 its mentors have taught digital and AI literacy to {learners} learners, from children in orphanages to local vendors and young farmers. In 2022 it set a MURI national record with Indomobil Finance, teaching more than 4,000 elementary students from 208 cities at the same time.",
-    year: { label: "2025 in numbers", facts: [["953", "learners taught"], ["46", "teaching sessions"], ["599", "in Jakarta"], ["230", "in Bandung"], ["124", "in Yogyakarta"]] },
-    proof: [
-      ["ASEAN Youth Summit 2023", "Presented in Jakarta and signed an MoU on digital inclusion. Led to work in Cambodia and Malaysia."],
-      ["MURI national record, 2022", "Most students taught digital literacy at the same time in Indonesia, with Indomobil Finance."],
-      ["Code the Future AI Summit 2026", "Two-month national AI hackathon with Skystar Capital and Hacktiv8 Indonesia. 120+ participants."],
-      ["Curriculum partners", "Microsoft, the Ministry of Communication and Digital Affairs (Kemenkomdigi) and Tokopedia Academy."]
+    file: "assets/gendigital-academy-media-kit.pdf",
+    details: "June 2026, 17 pages, 12 MB",
+    pages: [
+      ["Cover", "Cover: GenDigital Academy, Raising A Generation of Digital Learners."],
+      ["Why we exist", "Closing the digital divide for underserved communities. Indonesia faces a gap of 3 million digital talents, and more than 100,000 schools are not connected."],
+      ["Where we have reached", "Map of Indonesia: 8100+ learners, 50+ collaborations and 200+ locations."],
+      ["Milestones, 2018 to 2022", "Timeline: founding in 2018, first Independence Day celebration in 2019, Tokopedia Academy videos in 2021 and the MURI record with 4521 students in 2022."],
+      ["Milestones, 2023 to 2026", "Timeline: ASEAN Youth Agenda in 2023, training trainers at universities in 2024, Bandung and Yogyakarta in 2025, first AI hackathon and national webinar in 2026."],
+      ["Partners", "Logos of company, institutional and NGO partners, from Tokopedia, KPMG and Komdigi to Wahana Visi Indonesia and ISCO Foundation."],
+      ["What we teach", "Digital literacy, safety and security, basic computer usage, artificial intelligence, social media, coding, Google Workspace, digital design and more."],
+      ["What we do", "Weekly teaching sessions, Hour of Code, online classes and collaborative programs."],
+      ["The record with Indomobil Finance", "More than 4500 learners from over 200 schools taught remotely, with the MURI record certificate."],
+      ["Train the Trainer", "Students of Universitas Multimedia Nusantara trained to teach their own sessions."],
+      ["CSR partnerships", "Sessions with KPMG for children at ISCO, and with Sido Muncul for farmers, factory workers and small business owners in Semarang."],
+      ["AI curriculum", "An accredited AI curriculum for the elevAIte program by Microsoft and Komdigi, and AI-themed Independence Days for 460+ participants."],
+      ["Code the Future hackathon", "A two-month AI hackathon in 2026 for 95+ young people, with Hacktiv8 and Skystar Capital."],
+      ["National webinar", "The 2026 national webinar with 290+ young people from 150+ institutions."],
+      ["How to contribute", "Two ways to help: collaborate with us, or support our fundraising."],
+      ["Our 2026 vision", "Reach 10,000 digital learners, foster a community of learners and builders, and teach AI and agentic skills."],
+      ["Thank you", "Thank you. Let's make digital equity a reality for all. Contact details."]
     ],
-    goal: "5,000 new digital learners in Jakarta, Bandung and Yogyakarta within a year of Code the Future 2026, with a focus on AI literacy."
+    about: "GenDigital Academy is a digital literacy organisation run by students in Jakarta, Bandung and Yogyakarta. Since November 2018 its mentors have taught digital and AI literacy to {learners} learners, from children in orphanages to local vendors and young farmers. In 2022 it set a MURI national record with Indomobil Finance, teaching more than 4,000 elementary students from 208 cities at the same time."
   },
 
   /* Ways to work together: the list on the partner page and the choices in its form. key links the two. */
@@ -58,7 +72,7 @@ GEND.site = {
     { label: "Team", url: "team.html", more: [
       ["Our founder", "founder"], ["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Yogyakarta", "yogyakarta"]] },
     { label: "Media Kit", url: "media-kit.html", more: [
-      ["Logos", "brand"], ["Colours", "colours"], ["About us in one paragraph", "wording"]] }
+      ["Read the media kit", "deck"], ["Logos", "brand"], ["Colours", "colours"], ["About us in one paragraph", "wording"]] }
   ],
 
   /* The white button at the end of the menu. */
@@ -96,7 +110,7 @@ GEND.site = {
     { img: "assets/img/work/hour-of-code.webp", alt: "Children holding an Hour of Code banner" }
   ],
 
-  /* The three folders under the homepage headline, also printed in the media kit. */
+  /* The three folders under the homepage headline. */
   stats: [
     { key: "learners",       value: 8300, suffix: "+", label: "learners",       img: "assets/img/stat-learners.webp",      focus: "50% 82%", alt: "Dozens of children sitting together under a red canopy in Jakarta" },
     { key: "collaborations", value: 50,   suffix: "+", label: "collaborations", img: "assets/img/stat-collaborations.webp", alt: "Mentors and participants holding a GenDigital x Sido Muncul banner" },

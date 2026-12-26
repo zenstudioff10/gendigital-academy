@@ -33,7 +33,7 @@ The headline, vision and mission change rarely, so they are written straight int
 | Impact | What it added up to: the learner number, year by year, one year counted by city, what students built |
 | What We Teach | Six subjects and the free lessons |
 | Team | Everyone, city by city |
-| Media Kit | Logo files, colours and wording; the PDF holds the full story |
+| Media Kit | The official media kit to read or download, then logo files, colours and wording |
 | Partner with us (`contact.html`) | Everything a partner needs in one place: ways to work together, results with partners, then the form |
 
 Each fact has one home, so nothing is told twice. The closing "Reach out" and the footer come from `assets/js/shell.js` and appear on every page.
@@ -83,7 +83,12 @@ Division members sit lower in the same file, grouped by city. Someone with a pho
 If a page looks empty after an edit, a comma or quote is missing in the file you just changed.
 
 ### Media kit
-The page offers the logo files, the brand colours (click to copy) and one paragraph to copy. "Save as PDF" prints two A4 pages with everything a partner needs: numbers, results, press, subjects, partners and people. The PDF builds itself from the content files. Update the date in `kit` when you change something.
+The page shows the official media kit page by page, offers it as a PDF, and below that has the logo files, the brand colours (click to copy) and one paragraph to copy.
+
+To use a new edition:
+1. Save the new PDF over `assets/gendigital-academy-media-kit.pdf`. Keep it under about 15 MB, so it opens quickly on a phone.
+2. Export its pages as pictures into `assets/img/kit/`: `01.webp`, `02.webp` and so on at 2400 pixels wide, and `01-s.webp`, `02-s.webp` at 1100.
+3. In `content/site.js`, under `kit`, update `details` (date, number of pages, size) and the titles in `pages`.
 
 ### Links that fill in the contact form
 `contact.html?about=teach#form` opens the form with a subject chosen (the keys are in `ways`), and `contact.html?like=imfi#form` starts it from a project. Useful in emails to partners.
@@ -95,10 +100,10 @@ The three photos in the homepage folders sit in `site.js` under the headline num
 Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save your licensed TT Interphases files over `assets/fonts/heading-bold.woff2` and `assets/fonts/heading-regular.woff2`. Body text is Poppins. Italic accents are Newsreader.
 
 ### One home for each fact
-To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit. A result marked `kit: true` in `content/partners.js` is printed in the PDF only, because Home already opens with it.
+To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit.
 
 ### After changing a CSS or JS file
-Browsers keep files for about ten minutes. The pages load them with `?v=21` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
+Browsers keep files for about ten minutes. The pages load them with `?v=22` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.

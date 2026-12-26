@@ -106,11 +106,26 @@
       ${(own[c.city] || []).map((d) => `<div class="division"><h3>${esc(d.name)}</h3>${group(d.people, "small")}</div>`).join("")}</div>`).join("");
   });
 
-  /* ---- Media kit. #brand is the page; #kit is the printed sheet. Both come from the content files. ---- */
-  on("#kit", (box) => {
-    const s = G.site, k = s.kit, dl = (list) => `<dl class="kit-list">${list.map(([a, b, n]) => `<div><dt>${esc(a)}${n ? `<b>${esc(n)}</b>` : ""}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
-    const block = (title, html, cls) => `<section class="${cls || ""}"><h2>${title}</h2>${html}</section>`;
-    const lead = (c) => c.people.filter((p) => /^(Vice )?President$/.test(p.role)).map((p) => `${esc(p.name)} (${esc(p.role)})`).join(", ");
+  /* ---- Media kit. #deck shows the official PDF page by page, #brand has the logos, colours and wording. ---- */
+  on("#deck", (box) => {
+    const s = G.site, k = s.kit, last = k.pages.length - 1, file = (i, small) => `assets/img/kit/${String(i + 1).padStart(2, "0")}${small ? "-s" : ""}.webp`;
+    $("#kit-file").href = k.file; $("#kit-details").textContent = k.details;
+    box.innerHTML = `<h2>Read it <em>here</em></h2>
+      <div class="deck"><ol class="deck-strip" tabindex="0" aria-label="Pages of the media kit">${k.pages.map(([t, alt], i) => `<li><a href="${file(i)}" target="_blank" rel="noopener" aria-label="${esc(t)}, open page ${i + 1} full size"><img src="${file(i, true)}" srcset="${file(i, true)} 1100w, ${file(i)} 2400w" sizes="(max-width: 860px) 92vw, 80vw" width="2400" height="1350" alt="${esc(alt)}"${i ? ' loading="lazy"' : ""}></a></li>`).join("")}</ol>
+      <div class="deck-bar"><p role="status"><b>1</b> of ${last + 1}<span></span></p><div><button class="button soft" type="button" data-step="-1">Previous</button><button class="button" type="button" data-step="1">Next</button></div></div></div>
+      <ol class="deck-list">${k.pages.map(([t], i) => `<li><button type="button" data-page="${i}">${esc(t)}</button></li>`).join("")}</ol>`;
+    const strip = $(".deck-strip", box), list = $$("[data-page]", box), steps = $$("[data-step]", box); let now = -1;
+    const show = (i) => { if (i === now) return; now = i; $(".deck-bar b", box).textContent = i + 1; $(".deck-bar span", box).textContent = k.pages[i][0];
+      list.forEach((b, n) => n === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")); steps[0].disabled = !i; steps[1].disabled = i === last;
+      const next = $$("img", strip)[i + 1]; if (next) next.loading = "eager"; };
+    const go = (i, far) => strip.scrollTo({ left: Math.max(0, Math.min(last, i)) * strip.clientWidth, behavior: G.still || far ? "auto" : "smooth" });
+    strip.addEventListener("scroll", () => show(Math.round(strip.scrollLeft / strip.clientWidth)), { passive: true });
+    strip.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(now + d); } };
+    steps.forEach((b) => b.onclick = () => go(now + +b.dataset.step));
+    list.forEach((b, i) => b.onclick = () => { go(i, Math.abs(i - now) > 1); if (strip.getBoundingClientRect().top < 0) strip.scrollIntoView({ block: "center" }); });
+    /* Keep the same page in view when the window changes size. */
+    let w = strip.clientWidth; new ResizeObserver(() => { if (strip.clientWidth !== w) { w = strip.clientWidth; strip.scrollTo({ left: now * w, behavior: "auto" }); } }).observe(strip);
+    show(0);
     $("#brand").innerHTML = `<div class="logos-pair">
         <div class="on-dark"><img src="assets/img/gendigital-logo-white.png" width="460" height="176" alt="GenDigital Academy logo in white"><a class="textlink" href="assets/img/gendigital-logo-white.png" download>White logo, PNG</a></div>
         <div class="on-light"><img src="assets/img/gendigital-logo-dark.png" width="460" height="176" alt="GenDigital Academy logo in black"><a class="textlink" href="assets/img/gendigital-logo-dark.png" download>Black logo, PNG</a></div>
@@ -118,19 +133,7 @@
       <ul class="colours" id="colours">${s.colours.map(([n, c]) => `<li><button type="button" data-hex="${c}" style="--c:${c}"${parseInt(c.slice(1, 3), 16) > 100 ? ' class="bright"' : ""}><span>${esc(n)}</span><b>${c}</b></button></li>`).join("")}</ul>
       <div class="wording" id="wording"><h2>In <em>one</em> paragraph</h2><div><p id="kit-about">${esc(k.about)}</p><button class="button" type="button" id="kit-copy">Copy this paragraph</button><p class="small">Registered as ${esc(k.legal)}.</p></div></div>
       <p class="status" role="status" id="kit-say"></p>`;
-    box.innerHTML = `<header><img src="assets/img/logo.webp" width="460" height="176" alt="GenDigital Academy"><p>${esc(k.legal)}<br>Updated ${esc(k.updated)}</p></header>
-      <ul class="kit-numbers">${s.stats.map((n) => `<li><b class="fade" data-live="${n.key}">${G.now[n.key]}</b><span>${esc(n.label)}</span></li>`).join("")}</ul>`
-      + block("About", `<p>${esc(k.about)}</p>`, "wide")
-      + block("Recognition", dl(k.proof.map(([a, b]) => [a, esc(b)])))
-      + block("Results with partners", dl(G.results.map((r) => [r.partner, esc(r.text), r.number])))
-      + block(esc(k.year.label), facts(k.year.facts), "wide")
-      + block("What we teach", dl(G.topics.map((t) => [t.title, esc(t.text)])))
-      + block("How to support us", dl(s.ways.map((w) => [w.title, esc(w.text)])) + `<p class="kit-goal"><strong>Next goal.</strong> ${esc(k.goal)}</p>`)
-      + block("Partners", `<p>${G.logos.map((l) => l.name).concat(G.partnerNames).map(esc).join(", ")}.</p>`, "wide")
-      + block("In the press", dl(G.press.map((p) => [p.outlet, `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.text)}</a> ${esc(p.date)}`])))
-      + block("People", dl([[G.team.founder.name, esc(G.team.founder.role)], ...G.team.chapters.map((c) => [c.city, lead(c)])]) + `<p class="kit-goal"><strong>Contact.</strong> <a href="mailto:${s.email}">${s.email}</a></p>`);
     const copy = async (b, text, el, back) => { let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; } el.textContent = ok ? "Copied" : "Copy did not work"; $("#kit-say").textContent = ok ? `Copied ${back}` : ""; setTimeout(() => el.textContent = back, 1600); };
-    $("#kit-save").onclick = () => print();
     $("#kit-copy").onclick = (e) => copy(e.currentTarget, $("#kit-about").textContent, e.currentTarget, "Copy this paragraph");
     $$("[data-hex]").forEach((b) => b.onclick = () => copy(b, b.dataset.hex, $("b", b), b.dataset.hex));
   });
@@ -149,7 +152,7 @@
       G.lenis ? G.lenis.scrollTo(form, { offset: -110 }) : form.scrollIntoView({ behavior: G.still ? "auto" : "smooth" });
       $("input:checked", form).focus({ preventScroll: true });
     });
-    $("#results").innerHTML = G.results.filter((r) => !r.kit).map((r) =>
+    $("#results").innerHTML = G.results.map((r) =>
       `<li class="rise"><h3>${esc(r.partner)}</h3><b>${esc(r.number)}</b><p>${esc(r.text)}</p><a class="textlink" href="project.html?id=${r.project}" aria-label="View project: ${esc(r.partner)}">View project</a></li>`).join("");
     const seen = ask.has("like") && G.work && G.work.find((w) => w.id === ask.get("like"));
     if (seen) { pick("teach"); form.message.value = `We read about "${seen.title}" with ${seen.partner} and would like to plan something similar.\n\n`; }

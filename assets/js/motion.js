@@ -27,7 +27,7 @@
   document.fonts.ready.then(() => {
     /* Headings: capitals rise from behind an edge, the italic word slides out from behind them. */
     $$("main h1, main h2").forEach((h) => {
-      if (h.closest(".hero, .kit, .bangs, .topic")) return;
+      if (h.closest(".hero, .bangs, .topic")) return;
       const top = !!h.closest(".page-head"), soft = [], hard = [];
       const split = new SplitText(h, { type: "words", mask: "words", wordsClass: "w" });
       split.words.forEach((w) => (w.closest("em") ? soft : hard).push(w));
