@@ -111,20 +111,23 @@
     const s = G.site, k = s.kit, last = k.pages.length - 1, file = (i, small) => `assets/img/kit/${String(i + 1).padStart(2, "0")}${small ? "-s" : ""}.webp`;
     $("#kit-file").href = k.file; $("#kit-details").textContent = k.details;
     box.innerHTML = `<h2>Read it <em>here</em></h2>
-      <div class="deck"><ol class="deck-strip" tabindex="0" aria-label="Pages of the media kit">${k.pages.map(([t, alt], i) => `<li><a href="${file(i)}" target="_blank" rel="noopener" aria-label="${esc(t)}, open page ${i + 1} full size"><img src="${file(i, true)}" srcset="${file(i, true)} 1100w, ${file(i)} 2400w" sizes="(max-width: 860px) 92vw, 80vw" width="2400" height="1350" alt="${esc(alt)}"${i ? ' loading="lazy"' : ""}></a></li>`).join("")}</ol>
-      <div class="deck-bar"><p role="status"><b>1</b> of ${last + 1}<span></span></p><div><button class="button soft" type="button" data-step="-1">Previous</button><button class="button" type="button" data-step="1">Next</button></div></div></div>
+      <div class="deck"><ol class="deck-strip" tabindex="0" aria-label="Pages of the media kit">${k.pages.map(([t, alt, links = []], i) => `<li><a href="${file(i)}" target="_blank" rel="noopener" aria-label="${esc(t)}, open page ${i + 1} full size"><img src="${file(i, true)}" srcset="${file(i, true)} 1100w, ${file(i)} 2400w" sizes="(max-width: 860px) 92vw, 80vw" width="2400" height="1350" alt="${esc(alt)}"${i ? ' loading="lazy"' : ""}></a>${links.map(([, url, [x, y, w, h]]) => `<a class="deck-link" href="${esc(url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></a>`).join("")}</li>`).join("")}</ol>
+      <div class="deck-bar"><div><p role="status"><b>1</b> of ${last + 1}<span></span></p><p class="deck-more"></p></div><div class="deck-steps"><button class="button soft" type="button" data-step="-1">Previous</button><button class="button" type="button" data-step="1">Next</button></div></div></div>
       <ol class="deck-list">${k.pages.map(([t], i) => `<li><button type="button" data-page="${i}">${esc(t)}</button></li>`).join("")}</ol>`;
-    const strip = $(".deck-strip", box), list = $$("[data-page]", box), steps = $$("[data-step]", box); let now = -1;
+    const strip = $(".deck-strip", box), slides = [...strip.children], list = $$("[data-page]", box), steps = $$("[data-step]", box); let now = -1;
     const show = (i) => { if (i === now) return; now = i; $(".deck-bar b", box).textContent = i + 1; $(".deck-bar span", box).textContent = k.pages[i][0];
+      $(".deck-more", box).innerHTML = (k.pages[i][2] || []).map(([t, url]) => `<a class="textlink" href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
       list.forEach((b, n) => n === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")); steps[0].disabled = !i; steps[1].disabled = i === last;
       const next = $$("img", strip)[i + 1]; if (next) next.loading = "eager"; };
-    const go = (i, far) => strip.scrollTo({ left: Math.max(0, Math.min(last, i)) * strip.clientWidth, behavior: G.still || far ? "auto" : "smooth" });
-    strip.addEventListener("scroll", () => show(Math.round(strip.scrollLeft / strip.clientWidth)), { passive: true });
+    /* Measured, not calculated from a rounded width: that drifts and shows a sliver of the next page. */
+    const left = (i) => slides[i].getBoundingClientRect().left - slides[0].getBoundingClientRect().left;
+    const go = (i, far) => strip.scrollTo({ left: left(Math.max(0, Math.min(last, i))), behavior: G.still || far ? "auto" : "smooth" });
+    strip.addEventListener("scroll", () => show(Math.round(strip.scrollLeft / left(1))), { passive: true });
     strip.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(now + d); } };
     steps.forEach((b) => b.onclick = () => go(now + +b.dataset.step));
     list.forEach((b, i) => b.onclick = () => { go(i, Math.abs(i - now) > 1); if (strip.getBoundingClientRect().top < 0) strip.scrollIntoView({ block: "center" }); });
     /* Keep the same page in view when the window changes size. */
-    let w = strip.clientWidth; new ResizeObserver(() => { if (strip.clientWidth !== w) { w = strip.clientWidth; strip.scrollTo({ left: now * w, behavior: "auto" }); } }).observe(strip);
+    let w = strip.clientWidth; new ResizeObserver(() => { if (strip.clientWidth !== w) { w = strip.clientWidth; strip.scrollTo({ left: left(now), behavior: "auto" }); } }).observe(strip);
     show(0);
     $("#brand").innerHTML = `<div class="logos-pair">
         <div class="on-dark"><img src="assets/img/gendigital-logo-white.png" width="460" height="176" alt="GenDigital Academy logo in white"><a class="textlink" href="assets/img/gendigital-logo-white.png" download>White logo, PNG</a></div>

@@ -19,7 +19,8 @@ GEND.site = {
 
   /* Media kit. "file" is the official PDF people download, "about" is the paragraph they can copy.
      "pages" are the pages of that PDF, in order: the title in the list, then what the page says
-     for people who cannot see it. The pictures are assets/img/kit/01.webp, 02.webp and so on.
+     for people who cannot see it. A page with links lists them last: the words, the address, and where
+     the link sits on the picture in percent (from the left, from the top, width, height). The pictures are assets/img/kit/01.webp, 02.webp and so on.
      README.md explains how to swap in a new edition. {learners} shows the live number. */
   kit: {
     legal: "Yayasan Gerakan Generasi Digital",
@@ -40,7 +41,9 @@ GEND.site = {
       ["AI curriculum", "An accredited AI curriculum for the elevAIte program by Microsoft and Komdigi, and AI-themed Independence Days for 460+ participants."],
       ["Code the Future hackathon", "A two-month AI hackathon in 2026 for 95+ young people, with Hacktiv8 and Skystar Capital."],
       ["National webinar", "The 2026 national webinar with 290+ young people from 150+ institutions."],
-      ["How to contribute", "Two ways to help: collaborate with us, or support our fundraising."],
+      ["How to contribute", "Two ways to help: collaborate with us, or support our fundraising.", [
+        ["Watch our video", "https://drive.google.com/file/d/1--ajbo9oCQ2H_h66sV1hld7K2Tb7AD6O/view", [32, 20, 36, 7]],
+        ["Fundraising proposal", "https://drive.google.com/file/d/1l38uTw43sLQPTZOXJMjUX5itWcS2jVXW/view", [59, 79, 25, 9]]]],
       ["Our 2026 vision", "Reach 10,000 digital learners, foster a community of learners and builders, and teach AI and agentic skills."],
       ["Thank you", "Thank you. Let's make digital equity a reality for all. Contact details."]
     ],
