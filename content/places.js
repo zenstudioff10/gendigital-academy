@@ -28,7 +28,7 @@ GEND.places = [
     img: "assets/img/work/sidomuncul-2025.webp", alt: "Mentors and participants with a GenDigital x Sido Muncul banner" },
   { name: "Yogyakarta", lon: 110.37, lat: -7.8, wide: 4, date: "Our newest chapter",
     text: "AI study tools at Pondok Pesantren Khodijah, deepfakes and privacy at Jogjakarta Montessori, and digital wellbeing at Rumah Yatim Monjali.",
-    facts: [["290+", "sign-ups for the webinar run with Bandung"]], img: "", alt: "" },
+    facts: [["290+", "young people at the webinar run with Bandung"]], img: "", alt: "" },
   { name: "Bali", lon: 115.52, lat: -8.49, wide: 6, date: "Online, 2024 to 2025",
     text: "Weekly classes for the children of Kaura Bali. They started with typing and digital art, then moved on to digital footprints and Google Docs.",
     facts: [["11", "weeks of classes"]], img: "", alt: "" },
@@ -58,17 +58,32 @@ GEND.places = [
 GEND.next = [
 ];
 
+/* Impact page, "Our latest impact". Four items look best: wide, narrow, narrow, wide.
+   big: up to 5 characters. img: leave "" and the number fills the space. project: an id from work.js. */
+GEND.recent = [
+  { big: "95+", title: "Code the Future AI hackathon", when: "May 2026", project: "code-the-future",
+    text: "Young people spent two months building AI answers to everyday problems. The best teams presented to judges in Jakarta.",
+    img: "assets/img/work/code-the-future-finalists.webp", alt: "Participants, judges and organisers on stage at Code the Future 2026, some holding certificates" },
+  { big: "290+", title: "First national webinar", when: "May 2026", project: "national-webinar",
+    text: "Young people from more than 150 institutions joined to learn about digital majors and digital careers.", img: "", alt: "" },
+  { big: "460+", title: "AI-themed Independence Days", when: "August 2024 and 2025", project: "independence-2025",
+    text: "Learners at AI untuk Anak Indonesia and KOLA80RASI AI, across Jakarta, Bandung and Yogyakarta.",
+    img: "assets/img/work/ai-independence.webp", focus: "50% 45%", alt: "Children in red shirts and their mentor waving in a hallway" },
+  { big: "UMN", title: "Train the Trainer", when: "Since 2024", project: "umn",
+    text: "Students at Universitas Multimedia Nusantara learned our curriculum, then hosted their own teaching sessions.",
+    img: "assets/img/work/umn-class.webp", alt: "Three UMN students leading an activity with children in a classroom" }
+];
+
 /* Impact page, "How we got here". {learners} shows the live number. */
 GEND.timeline = [
   { year: "2018", big: "15 learners",          text: "Primary school students in West Jakarta take our first class, on borrowed tablets." },
   { year: "2019", big: "First headline",       text: "Coding classes reach children in Jatinegara's low-cost apartments. The Jakarta Post covers it." },
   { year: "2021", big: "A free video course",  text: "Made with Tokopedia Academy for adults starting from zero." },
-  { year: "2022", big: "A national record",    text: "One Independence Day lesson with Indomobil Finance, recognised by MURI." },
-  { year: "2023", big: "First work abroad",    text: "We introduce the programme to mentors in Phnom Penh, who teach it to their own students." },
-  { year: "2024", big: "Bali to Kuala Lumpur", text: "Weekly online classes for children in Bali, and a three-week course for refugee youth in Malaysia." },
+  { year: "2022", big: "A national record",    text: "4,521 students in one Independence Day lesson with Indomobil Finance, recognised by MURI." },
+  { year: "2023", big: "First work abroad",    text: "We present at the ASEAN Youth Symposium, then introduce the programme to mentors in Phnom Penh." },
+  { year: "2024", big: "Training trainers",     text: "Students at Universitas Multimedia Nusantara learn to teach our classes. Online courses reach Bali and Kuala Lumpur." },
   { year: "2025", big: "Three cities",         text: "Bandung and Yogyakarta open, and AI workshops with KPMG run through the year." },
-  { year: "2026", big: "First AI hackathon",   text: "Code the Future brings two months of building to Jakarta, and we turn eight." },
-  { year: "2027", big: "5,000 more",           text: "The goal we set in May 2026: 5,000 new learners in Jakarta, Bandung and Yogyakarta within a year." }
+  { year: "2026", big: "First AI hackathon",   text: "Code the Future and our first national webinar, both in May. In November we turn eight." }
 ];
 
 /* Impact page. The numbers for one year; cities are drawn as shares of the total. */
@@ -83,5 +98,5 @@ GEND.chapters = [
   { city: "Bandung", role: "First chapter outside Jakarta", text: "Sessions with Panti Kuncup Harapan, Panti Al-Amin, Mizan Amanah Gedebage and the Bandung Independent Living Center, an AI and IoT class for SMK 1 Garut, and a donation drive that collected over 180 items for Taman Bacaan Balebat.",
     facts: [["560+", "learners in year one, webinar included"], ["10+", "community partners"]], img: "", alt: "", url: "https://www.instagram.com/gendigital.bandung/" },
   { city: "Yogyakarta", role: "Newest chapter", text: "NotebookLM and social media manners at Pondok Pesantren Khodijah, digital wellbeing with IASS LC UGM at Rumah Yatim Monjali, deepfakes and voice cloning at Jogjakarta Montessori Secondary School, and a national webinar with Bandung.",
-    facts: [["124", "learners in 2025"], ["290+", "webinar sign-ups, with Bandung"]], img: "", alt: "", url: "https://www.instagram.com/gendigital.yogyakarta/" }
+    facts: [["124", "learners in 2025"], ["290+", "at the national webinar, with Bandung"]], img: "", alt: "", url: "https://www.instagram.com/gendigital.yogyakarta/" }
 ];

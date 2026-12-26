@@ -88,7 +88,7 @@
     const type = G.workTypes && G.workTypes[id] && $(`#filters [data-type="${id}"]`);
     if (type) { if (!first) type.click(); return type.closest("section"); }
     const el = document.getElementById(id); if (!el || !el.closest("main > section")) return null;
-    return el.matches(".city, .topic, form, .colours, .wording") ? el : el.closest("main > section");
+    return el.matches(".city, .topic, form, .colours") ? el : el.closest("main > section");
   };
   G.go = (id, first) => {
     const el = place(id, first); if (!el) return;

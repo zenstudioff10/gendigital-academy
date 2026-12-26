@@ -78,6 +78,8 @@
 
   /* ---- Impact ---- */
   on("#road", (list) => {
+    $("#recent").innerHTML = G.recent.map((r) =>
+      `<li class="rise${r.img ? "" : " bare"}"><a href="project.html?id=${r.project}">${r.img ? `<figure><img src="${r.img}" alt="${esc(r.alt)}" loading="lazy"${r.focus ? ` style="object-position:${r.focus}"` : ""}></figure>` : ""}<b>${esc(r.big)}</b><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><p class="when">${esc(r.when)}</p></a></li>`).join("");
     list.innerHTML = `<li class="road-beam" aria-hidden="true"><i></i></li>` + G.timeline.map((t) =>
       `<li class="stop"><strong>${esc(t.year)}</strong><div><h3>${esc(t.big)}</h3><p>${esc(t.text)}</p></div></li>`).join("");
     const y = G.year, most = Math.max(...y.cities.map((c) => c[1])), more = (city) => G.chapters.find((c) => c.city === city) || {};
@@ -106,7 +108,7 @@
       ${(own[c.city] || []).map((d) => `<div class="division"><h3>${esc(d.name)}</h3>${group(d.people, "small")}</div>`).join("")}</div>`).join("");
   });
 
-  /* ---- Media kit. #deck shows the official PDF page by page, #brand has the logos, colours and wording. ---- */
+  /* ---- Media kit. #deck shows the official PDF page by page, #brand has the logos and colours. ---- */
   on("#deck", (box) => {
     const s = G.site, k = s.kit, last = k.pages.length - 1, file = (i, small) => `assets/img/kit/${String(i + 1).padStart(2, "0")}${small ? "-s" : ""}.webp`;
     $("#kit-file").href = k.file; $("#kit-details").textContent = k.details;
@@ -134,10 +136,8 @@
         <div class="on-light"><img src="assets/img/gendigital-logo-dark.png" width="460" height="176" alt="GenDigital Academy logo in black"><a class="textlink" href="assets/img/gendigital-logo-dark.png" download>Black logo, PNG</a></div>
       </div>
       <ul class="colours" id="colours">${s.colours.map(([n, c]) => `<li><button type="button" data-hex="${c}" style="--c:${c}"${parseInt(c.slice(1, 3), 16) > 100 ? ' class="bright"' : ""}><span>${esc(n)}</span><b>${c}</b></button></li>`).join("")}</ul>
-      <div class="wording" id="wording"><h2>In <em>one</em> paragraph</h2><div><p id="kit-about">${esc(k.about)}</p><button class="button" type="button" id="kit-copy">Copy this paragraph</button><p class="small">Registered as ${esc(k.legal)}.</p></div></div>
       <p class="status" role="status" id="kit-say"></p>`;
     const copy = async (b, text, el, back) => { let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; } el.textContent = ok ? "Copied" : "Copy did not work"; $("#kit-say").textContent = ok ? `Copied ${back}` : ""; setTimeout(() => el.textContent = back, 1600); };
-    $("#kit-copy").onclick = (e) => copy(e.currentTarget, $("#kit-about").textContent, e.currentTarget, "Copy this paragraph");
     $$("[data-hex]").forEach((b) => b.onclick = () => copy(b, b.dataset.hex, $("b", b), b.dataset.hex));
   });
 

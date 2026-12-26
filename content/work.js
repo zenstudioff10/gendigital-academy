@@ -23,14 +23,14 @@ GEND.work = [
     id: "code-the-future", type: "community", year: 2026,
     title: "Code the Future AI Summit",
     partner: "Skystar Capital, Hacktiv8 Indonesia",
-    img: "code-the-future.webp", alt: "Seven organisers and guests beside a Code the Future 2026 banner",
+    img: "code-the-future-stage.webp", alt: "Three speakers on stage in front of a full audience at Code the Future 2026",
     short: "Our first AI hackathon. Two months of building, then a demo day in Jakarta.",
     body: [
       "Code the Future asked high school and university students to build an AI answer to a problem they could see around them, with no coding experience required.",
-      "After two months of workshops and mentoring, finalists presented at TCC Batavia Tower One in Jakarta on 23 May 2026. Projects ranged from an IoT system that works out how much water a plant needs to a multi-agent tool for safer online lending decisions.",
-      "More than 120 students, builders and technology communities took part."
+      "After two months of workshops and mentoring, the best teams presented to judges and guests at TCC Batavia Tower One in Jakarta on 23 May 2026. Projects ranged from an IoT system that works out how much water a plant needs to a multi-agent tool for safer online lending decisions.",
+      "More than 95 young people built AI-powered solutions along the way."
     ],
-    facts: [["120+", "participants"], ["2 months", "of building and mentoring"], ["2 tracks", "high school and university"]],
+    facts: [["95+", "young people building with AI"], ["2 months", "of building and mentoring"], ["2 tracks", "high school and university"]],
     links: [
       ["Kompas TV coverage", "https://www.kompas.tv/advertorial/670920/gendigital-academy-gelar-code-the-future-ai-summit-2026-dorong-anak-muda-bangun-solusi-ai"],
       ["Jawa Pos coverage", "https://www.jawapos.com/teknologi/2605240149/tanpa-coding-anak-muda-indonesia-bisa-bangun-produk-ai-keren"]
@@ -54,13 +54,25 @@ GEND.work = [
     title: "A national record in one sitting",
     partner: "Indomobil Finance (IMFI)",
     img: "imfi.webp", alt: "A video call grid showing dozens of classrooms joining at once",
-    short: "Over 4,000 students taught at the same time. A MURI record.",
+    short: "4,521 students taught at the same time. A MURI record.",
     body: [
-      "On 17 August 2022, Indonesia's 77th Independence Day, around 300 schools joined one online class as part of Indomobil Finance's CSR programme.",
-      "Over 90 minutes we taught more than 4,000 elementary students from 208 cities about digital safety and etiquette. MURI, Indonesia's record museum, recognised it as the most students taught digital literacy simultaneously in Indonesia."
+      "On 17 August 2022, Indonesia's 77th Independence Day, over 200 schools across Indonesia joined one online class as part of Indomobil Finance's CSR programme.",
+      "Over 90 minutes we taught 4,521 students about digital safety and etiquette. MURI, Indonesia's record museum, recognised it as the most students taught digital literacy simultaneously in Indonesia."
     ],
-    facts: [["4,000+", "students at once"], ["208", "cities"], ["300", "schools, approximately"]],
+    facts: [["4,521", "students at once"], ["200+", "schools"], ["90 minutes", "in one online lesson"]],
     links: [["Bisnis.com coverage", "https://finansial.bisnis.com/read/20220829/89/1572056/dorong-generasi-siap-digital-indomobil-finance-imfi-cetak-rekor-muri"]]
+  },
+  {
+    id: "elevaite", type: "corporate", year: 2024,
+    title: "An accredited AI curriculum",
+    partner: "Microsoft, Komdigi",
+    img: "", alt: "",
+    short: "Official partner of the national AI skills programme by Microsoft and Komdigi.",
+    body: [
+      "elevAIte is the programme Microsoft and Komdigi, Indonesia's Ministry of Communication and Digital Affairs, launched in December 2024 to equip 1 million Indonesians with AI skills.",
+      "As an official partner, we developed an accredited AI curriculum and used it to help reach that goal. The curriculum is still part of our teaching sessions today, beyond the programme."
+    ],
+    facts: [["elevAIte", "with Microsoft and Komdigi"], ["1 million", "Indonesians, the programme's goal"], ["Accredited", "AI curriculum"]], links: []
   },
   {
     id: "sidomuncul-2025", type: "corporate", year: 2025,
@@ -70,7 +82,7 @@ GEND.work = [
     short: "Online students met their mentors at the factory in Semarang.",
     body: [
       "After a run of online sessions, our mentors travelled to Semarang to teach the same students in person at the Sido Muncul factory and the village hall.",
-      "Topics included Google Workspace, content creation and design, and digital literacy."
+      "Across the partnership we have taught farmers, factory workers and small business owners. Topics include digital marketing, Google Workspace, content creation and design."
     ],
     facts: [["Since 2023", "partnership"], ["Semarang", "Central Java"]], links: []
   },
@@ -141,7 +153,7 @@ GEND.work = [
       "On 2 May 2026 the Bandung and Yogyakarta chapters ran GenDigital's first national webinar, free to join, on digital majors and digital careers.",
       "Theo Immanuel, an Information Technology student at UGM, spoke about choosing and preparing for a digital major. Gagas P. Bahar, a software engineer at GoTo Group, spoke about getting from the classroom to a first job."
     ],
-    facts: [["290+", "sign-ups"], ["150+", "institutions"], ["5+", "islands"]],
+    facts: [["290+", "young people"], ["150+", "institutions"], ["5+", "islands"]],
     links: []
   },
   {
@@ -170,13 +182,14 @@ GEND.work = [
     facts: [["3", "communities"], ["Semarang", "Central Java"]], links: []
   },
   {
-    id: "umn", type: "corporate", year: 2025,
-    title: "Digital Elementary",
+    id: "umn", type: "corporate", year: 2024,
+    title: "Train the Trainer",
     partner: "Universitas Multimedia Nusantara (UMN)",
-    img: "", alt: "",
-    short: "Sessions on public speaking, chatbots and more, from November 2024.",
+    img: "umn.webp", alt: "Schoolchildren and UMN students posing together in a bright green classroom",
+    short: "University students learn our curriculum, then teach it themselves.",
     body: [
-      "We have worked with Universitas Multimedia Nusantara since 2024, with a series of sessions that included public speaking and chatbots."
+      "We partner with universities so their students can make a difference in the communities around them.",
+      "Students of Universitas Multimedia Nusantara received our curriculum and training in how to teach it, then hosted their own sessions. We have worked together since 2024."
     ],
     facts: [["2024", "working together since"]], links: []
   },

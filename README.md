@@ -18,9 +18,9 @@ Everything that changes often is in `content/`. Edit the text between the quotes
 | --- | --- |
 | Projects | `content/work.js` |
 | Team, chapter leaders, division lists | `content/team.js` |
-| Partner logos, partner names, partner results (`GEND.results`), press | `content/partners.js` |
+| The big partners on the homepage (`GEND.majors`), the sliding logos (`GEND.logos`), partner results (`GEND.results`), press | `content/partners.js` |
 | Subjects, videos, student ideas, articles | `content/teach.js` |
-| Map stops, the timeline on Impact ("How we got here"), year in numbers, chapters | `content/places.js` |
+| Map stops, "Our latest impact" (`GEND.recent`), the timeline on Impact ("How we got here"), year in numbers, chapters | `content/places.js` |
 | Headline numbers, live number link, the three full-screen proofs (`bangs`), menu, email, socials, the "Partner with us" button (`partner`), contact photos, ways to work together (`ways`), brand colours (`colours`), media kit text (`kit`) | `content/site.js` |
 
 The headline, vision and mission change rarely, so they are written straight into `index.html`. The headline is the `<h1>` near the top.
@@ -30,10 +30,10 @@ The headline, vision and mission change rarely, so they are written straight int
 | --- | --- |
 | Home | Three proofs, who we are, what the press says, who works with us, how to join in, where we have been |
 | Work | What we have done, project by project |
-| Impact | What it added up to: the learner number, year by year, one year counted by city, what students built |
+| Impact | What it added up to: the learner number, the latest results, year by year, one year counted by city, what students built |
 | What We Teach | Six subjects and the free lessons |
 | Team | Everyone, city by city |
-| Media Kit | The official media kit to read or download, then logo files, colours and wording |
+| Media Kit | The official media kit to read or download, then logo files and colours |
 | Partner with us (`contact.html`) | Everything a partner needs in one place: ways to work together, results with partners, then the form |
 
 Each fact has one home, so nothing is told twice. The closing "Reach out" and the footer come from `assets/js/shell.js` and appear on every page.
@@ -83,7 +83,7 @@ Division members sit lower in the same file, grouped by city. Someone with a pho
 If a page looks empty after an edit, a comma or quote is missing in the file you just changed.
 
 ### Media kit
-The page shows the official media kit page by page, offers it as a PDF, and below that has the logo files, the brand colours (click to copy) and one paragraph to copy.
+The page shows the official media kit page by page, offers it as a PDF, and below that has the logo files and the brand colours (click to copy).
 
 To use a new edition:
 1. Save the new PDF over `assets/gendigital-academy-media-kit.pdf`. Keep it under about 15 MB, so it opens quickly on a phone.
@@ -100,10 +100,10 @@ The three photos in the homepage folders sit in `site.js` under the headline num
 Headings use Inter Tight as a free stand-in for TT Interphases. To switch, save your licensed TT Interphases files over `assets/fonts/heading-bold.woff2` and `assets/fonts/heading-regular.woff2`. Body text is Poppins. Italic accents are Newsreader.
 
 ### One home for each fact
-To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth and yearly numbers on Impact, ways to work together and partner results on Partner with us, logo and wording on Media Kit.
+To keep pages from repeating each other, each kind of information has one place: the three big proofs, press and logos on Home, every project on Work, growth, latest results and yearly numbers on Impact, ways to work together and partner results on Partner with us, logos and colours on Media Kit.
 
 ### After changing a CSS or JS file
-Browsers keep files for about ten minutes. The pages load them with `?v=23` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
+Browsers keep files for about ten minutes. The pages load them with `?v=24` at the end; raise that number in every `.html` file when you change a file in `assets/`, and visitors get the new version straight away. Changes in `content/` show up by themselves within ten minutes.
 
 ## Contact form
 Until `formEndpoint` in `content/site.js` has an address, the form opens the visitor's own email app with the message filled in. To receive messages directly, create a form with a service such as Formspree and paste its address there.

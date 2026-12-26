@@ -47,8 +47,8 @@
     ScrollTrigger.refresh();
   });
 
-  /* Partner rows: one slides left, the other right. They follow the scroll a little, slow down under
-     the pointer, and can be dragged. The button stops both. */
+  /* The row of partner logos slides sideways. It follows the scroll a little, slows down under
+     the pointer, and can be dragged. The button stops it. */
   function slides() {
     const button = $("#slide-stop"); let stopped = false;
     button.hidden = false;

@@ -15,8 +15,10 @@
   $("#press").innerHTML = G.press.map((p) =>
     `<a class="quote" href="${p.url}" target="_blank" rel="noopener"><strong>${esc(p.outlet)}</strong><span>${esc(p.text)}</span><small>${esc(p.date)}</small></a>`).join("");
 
-  $("#logos").innerHTML = G.logos.map((l) => `<li${l.fill ? ` class="fill"` : ""}><img src="assets/img/partners/${l.img}" alt="${esc(l.name)}" loading="lazy"></li>`).join("");
-  $("#names").innerHTML = G.partnerNames.map((n) => `<li>${esc(n)}</li>`).join("");
+  const logo = (name, img) => `<img src="assets/img/partners/${img}" alt="${esc(name)}" loading="lazy">`;
+  $("#majors").innerHTML = G.majors.map((m) =>
+    `<li class="rise"><a href="project.html?id=${m.project}"><span class="major-logos">${m.logos.map(([n, img]) => img ? logo(n, img) : `<b>${esc(n)}</b>`).join("")}</span><p>${esc(m.text)}</p><span class="textlink">View project</span></a></li>`).join("");
+  $("#logos").innerHTML = G.logos.map((l) => `<li>${logo(l.name, l.img)}</li>`).join("");
 
   $("#places").innerHTML = G.places.map((p) =>
     `<article class="place">${p.img ? `<img src="${p.img}" alt="${esc(p.alt)}" loading="lazy">` : ""}<h3>${esc(p.name)}</h3><p class="quiet">${esc(p.date)}</p><p>${esc(p.text)}</p>${facts(p.facts)}${p.link ? `<p><a class="button" href="${p.link[1]}">${esc(p.link[0])}</a></p>` : ""}</article>`).join("");

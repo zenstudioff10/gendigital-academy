@@ -17,13 +17,11 @@ GEND.site = {
     { name: "YouTube",   url: "https://www.youtube.com/channel/UCyV_4BVnfFVGvsptAQPwxJg" }
   ],
 
-  /* Media kit. "file" is the official PDF people download, "about" is the paragraph they can copy.
-     "pages" are the pages of that PDF, in order: the title in the list, then what the page says
+  /* Media kit. "file" is the official PDF people download, "pages" are the pages of that PDF, in order: the title in the list, then what the page says
      for people who cannot see it. A page with links lists them last: the words, the address, and where
      the link sits on the picture in percent (from the left, from the top, width, height). The pictures are assets/img/kit/01.webp, 02.webp and so on.
-     README.md explains how to swap in a new edition. {learners} shows the live number. */
+     README.md explains how to swap in a new edition. */
   kit: {
-    legal: "Yayasan Gerakan Generasi Digital",
     file: "assets/gendigital-academy-media-kit.pdf",
     details: "June 2026, 17 pages, 12 MB",
     pages: [
@@ -46,8 +44,7 @@ GEND.site = {
         ["Fundraising proposal", "https://drive.google.com/file/d/1l38uTw43sLQPTZOXJMjUX5itWcS2jVXW/view", [59, 79, 25, 9]]]],
       ["Our 2026 vision", "Reach 10,000 digital learners, foster a community of learners and builders, and teach AI and agentic skills."],
       ["Thank you", "Thank you. Let's make digital equity a reality for all. Contact details."]
-    ],
-    about: "GenDigital Academy is a digital literacy organisation run by students in Jakarta, Bandung and Yogyakarta. Since November 2018 its mentors have taught digital and AI literacy to {learners} learners, from children in orphanages to local vendors and young farmers. In 2022 it set a MURI national record with Indomobil Finance, teaching more than 4,000 elementary students from 208 cities at the same time."
+    ]
   },
 
   /* Ways to work together: the list on the partner page and the choices in its form. key links the two. */
@@ -63,11 +60,11 @@ GEND.site = {
   nav: [
     { label: "Home", url: "index.html", more: [
       ["Three big moments", "bangs"], ["Who we are", "about"], ["In the press", "press"],
-      ["Who we work with", "logos"], ["Map of our work", "places"]] },
+      ["Who we work with", "majors"], ["Map of our work", "places"]] },
     { label: "Work", url: "work.html", more: [
       ["Community engagement", "community"], ["Corporate and NGO partners", "corporate"], ["Service and outreach", "outreach"]] },
     { label: "Impact", url: "impact.html", more: [
-      ["How we got here", "road"], ["One year, three cities", "year"], ["What students built", "solutions"]] },
+      ["Our latest impact", "recent"], ["How we got here", "road"], ["One year, three cities", "year"], ["What students built", "solutions"]] },
     { label: "What We Teach", url: "teach.html", more: [
       ["AI and prompting", "ai-and-prompting"], ["Safety and etiquette", "safety-and-etiquette"], ["Coding", "coding"],
       ["Everyday tools", "everyday-tools"], ["Selling online", "selling-online"], ["Building with AI", "building-with-ai"],
@@ -75,7 +72,7 @@ GEND.site = {
     { label: "Team", url: "team.html", more: [
       ["Our founder", "founder"], ["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Yogyakarta", "yogyakarta"]] },
     { label: "Media Kit", url: "media-kit.html", more: [
-      ["Read the media kit", "deck"], ["Logos", "brand"], ["Colours", "colours"], ["About us in one paragraph", "wording"]] }
+      ["Read the media kit", "deck"], ["Logos", "brand"], ["Colours", "colours"]] }
   ],
 
   /* The white button at the end of the menu. */
@@ -94,15 +91,15 @@ GEND.site = {
      project: the id of a project in work.js.
      focus: which part of the photo to keep, across and down. */
   bangs: [
-    { big: "4,000+", line: "students in one class", project: "imfi", link: "How it worked",
-      text: "In 2022 students in 208 cities joined a single 90-minute lesson with Indomobil Finance. It set a MURI national record.",
+    { big: "4,521", line: "students in one class", project: "imfi", link: "How it worked",
+      text: "In 2022 over 200 schools joined a single 90-minute lesson with Indomobil Finance. It set a MURI national record.",
       img: "assets/img/work/imfi.webp", zoom: 1.34, alt: "A video call grid showing dozens of classrooms joining at once" },
     { big: "ASEAN", line: "Youth Summit 2023", project: "asean", link: "What came of it",
       text: "We presented our work to the region in Jakarta and signed an MoU on digital inclusion. Work in Cambodia and Malaysia followed.",
-      img: "assets/img/work/asean-youth.webp", alt: "Five GenDigital representatives in batik at the ASEAN Youth Summit 2023" },
-    { big: "120+", line: "people at our first AI hackathon", project: "code-the-future", link: "See the hackathon",
+      img: "assets/img/work/asean-stage.webp", focus: "50% 62%", alt: "Youth organisations on stage holding signed agreements at the ASEAN Youth-Led Collaboration Initiative in 2023" },
+    { big: "95+", line: "young people at our first AI hackathon", project: "code-the-future", link: "See the hackathon",
       text: "Code the Future 2026, with Skystar Capital and Hacktiv8 Indonesia. Two months of building, then a demo day in Jakarta.",
-      img: "assets/img/work/code-the-future.webp", focus: "50% 8%", alt: "Organisers and guests at Code the Future 2026" }
+      img: "assets/img/work/code-the-future-stage.webp", focus: "50% 60%", alt: "Speakers on stage in front of a full audience at Code the Future 2026" }
   ],
 
   /* Photo stack beside the form on the partner page. Not shown on phones. */

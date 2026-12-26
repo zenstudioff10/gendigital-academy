@@ -20,7 +20,7 @@ GEND.topics = [
   { title: "Selling online", img: "assets/img/work/sidomuncul-2023.webp",
     text: "Search visibility, video editing and social media for local vendors, youth groups and young farmers.",
     seen: "Taught with Sido Muncul in Semarang" },
-  { title: "Building with AI", img: "assets/img/work/code-the-future.webp",
+  { title: "Building with AI", img: "assets/img/work/code-the-future-stage.webp",
     text: "From an idea to a working product with AI tools, including AI agents and IoT, no coding background needed.",
     seen: "Taught at Code the Future and with SMK 1 Garut" }
 ];
